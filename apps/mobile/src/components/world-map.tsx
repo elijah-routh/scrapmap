@@ -22,6 +22,7 @@ import { SelectedRegionOutline } from
   '@/components/map/layers/selected-region-outline';
 
 import type { MapSelection } from '@/types/map-selection';
+import type { UserPin } from '@/types/user-pin';
 
 import {
   OFFLINE_MAP_STYLE,
@@ -53,6 +54,7 @@ type WorldMapProps = {
   onSelectFeature: (selection: MapSelection) => void;
   isPlacingPin: boolean;
   draftPin: [number, number] | null;
+  pins: UserPin[];
   onPlacePin: (lngLat: [number, number]) => void;
 };
 
@@ -70,6 +72,7 @@ export function WorldMap({
   onSelectFeature,
   isPlacingPin,
   draftPin,
+  pins,
   onPlacePin,
 }: WorldMapProps) {
   const [viewport, setViewport] =
@@ -194,9 +197,19 @@ export function WorldMap({
           onLabelPress={onSelectFeature}
         />
 
+        {pins.map((pin) => (
+          <Marker
+            key={pin.id}
+            lngLat={[pin.longitude, pin.latitude]}
+            anchor="bottom"
+          >
+            <Ionicons name="location" size={36} color="#537A5A" />
+          </Marker>
+        ))}
+
         {draftPin && (
           <Marker lngLat={draftPin} anchor="bottom">
-            <Ionicons name="location" size={36} color="#537A5A" />
+            <Ionicons name="location" size={36} color="#8C5A3A" />
           </Marker>
         )}
       </Map>

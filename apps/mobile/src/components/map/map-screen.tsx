@@ -5,8 +5,10 @@ import { WorldMap } from '../world-map';
 import { MapFilterBar } from './map-filter-bar';
 import { MapControls } from './map-controls';
 import { MapBottomPanel } from './map-bottom-panel';
+import { PinDraftForm } from './pin-draft-form';
 
 import { BottomTabInset, Spacing } from '@/constants/theme';
+import { usePins } from '@/hooks/use-pins';
 import type { MapSelection } from '@/types/map-selection';
 
 export function MapScreen() {
@@ -15,9 +17,15 @@ export function MapScreen() {
 
   const [isPlacingPin, setIsPlacingPin] = useState(false);
   const [draftPin, setDraftPin] = useState<[number, number] | null>(null);
+  const { pins, addPin } = usePins();
 
   function handlePlacePin(lngLat: [number, number]) {
     setDraftPin(lngLat);
+    setIsPlacingPin(false);
+  }
+
+  function cancelDraft() {
+    setDraftPin(null);
     setIsPlacingPin(false);
   }
 
@@ -30,6 +38,7 @@ export function MapScreen() {
         onSelectFeature={setSelectedFeature}
         isPlacingPin={isPlacingPin}
         draftPin={draftPin}
+        pins={pins}
         onPlacePin={handlePlacePin}
       />
 
@@ -39,13 +48,18 @@ export function MapScreen() {
       </View>
 
       <View style={styles.controlsContainer}>
-        <MapControls onCreatePress={() => setIsPlacingPin(true)} />
+        <MapControls
+          onCreatePress={() => {
+            setDraftPin(null);
+            setIsPlacingPin(true);
+          }}
+        />
       </View>
 
       {/* Gorhom bottom sheet */}
       <MapBottomPanel
         selection={selectedFeature}
-        isPlacingPin={isPlacingPin}
+        isPlacingPin={isPlacingPin || draftPin !== null}
         onClearSelection={() => setSelectedFeature(null)}
       />
 
@@ -54,6 +68,20 @@ export function MapScreen() {
         <View style={styles.placeHint}>
           <Text>Tap the map to place a pin</Text>
         </View>
+      )}
+
+      {draftPin && (
+        <PinDraftForm
+          onCancel={cancelDraft}
+          onSave={async (pin) => {
+            await addPin({
+              ...pin,
+              longitude: draftPin[0],
+              latitude: draftPin[1],
+            });
+            setDraftPin(null);
+          }}
+        />
       )}
 
     </View>

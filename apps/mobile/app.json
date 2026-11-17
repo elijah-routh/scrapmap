@@ -38,7 +38,15 @@
           }
         }
       ],
-      "./plugins/with-pmtiles-asset"
+      "./plugins/with-pmtiles-asset",
+      "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "MapScrap uses your photos so you can attach one to a pin.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
