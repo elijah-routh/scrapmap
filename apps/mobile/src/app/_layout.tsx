@@ -11,6 +11,7 @@ import {
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import AppTabs from '@/components/app-tabs';
 import { migratePinsDb } from '@/db/pins';
+import { MapSelectionProvider } from '@/hooks/use-map-selection';
 
 // The bottom sheet passes dependency lists that Reanimated ignores on native.
 configureReanimatedLogger({ level: ReanimatedLogLevel.error });
@@ -24,8 +25,10 @@ export default function TabLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SQLiteProvider databaseName="mapscrap.db" onInit={migratePinsDb}>
         <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-          <AnimatedSplashOverlay />
-          <AppTabs />
+          <MapSelectionProvider>
+            <AnimatedSplashOverlay />
+            <AppTabs />
+          </MapSelectionProvider>
         </ThemeProvider>
       </SQLiteProvider>
     </GestureHandlerRootView>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { Alert, View, Text, StyleSheet } from 'react-native';
 
 import { WorldMap } from '../world-map';
 import { MapFilterBar } from './map-filter-bar';
@@ -8,16 +8,17 @@ import { MapBottomPanel } from './map-bottom-panel';
 import { PinDraftForm } from './pin-draft-form';
 
 import { BottomTabInset, Spacing } from '@/constants/theme';
+import { useMapSelection } from '@/hooks/use-map-selection';
 import { usePins } from '@/hooks/use-pins';
-import type { MapSelection } from '@/types/map-selection';
+import type { UserPin } from '@/types/user-pin';
 
 export function MapScreen() {
-  const [selectedFeature, setSelectedFeature] =
-    useState<MapSelection | null>(null);
+  const { selection, setSelection } = useMapSelection();
 
   const [isPlacingPin, setIsPlacingPin] = useState(false);
   const [draftPin, setDraftPin] = useState<[number, number] | null>(null);
-  const { pins, addPin } = usePins();
+  const [editingPin, setEditingPin] = useState<UserPin | null>(null);
+  const { pins, addPin, editPin, removePin } = usePins();
 
   function handlePlacePin(lngLat: [number, number]) {
     setDraftPin(lngLat);
@@ -34,8 +35,8 @@ export function MapScreen() {
 
       {/* Background Map */}
       <WorldMap
-        selection={selectedFeature}
-        onSelectFeature={setSelectedFeature}
+        selection={selection}
+        onSelectFeature={setSelection}
         isPlacingPin={isPlacingPin}
         draftPin={draftPin}
         pins={pins}
@@ -49,7 +50,14 @@ export function MapScreen() {
 
       <View style={styles.controlsContainer}>
         <MapControls
+          isCreating={isPlacingPin}
           onCreatePress={() => {
+            if (isPlacingPin) {
+              setIsPlacingPin(false);
+              return;
+            }
+
+            setEditingPin(null);
             setDraftPin(null);
             setIsPlacingPin(true);
           }}
@@ -58,9 +66,38 @@ export function MapScreen() {
 
       {/* Gorhom bottom sheet */}
       <MapBottomPanel
-        selection={selectedFeature}
-        isPlacingPin={isPlacingPin || draftPin !== null}
-        onClearSelection={() => setSelectedFeature(null)}
+        selection={selection}
+        isPlacingPin={isPlacingPin || draftPin !== null || editingPin !== null}
+        onClearSelection={() => setSelection(null)}
+        onEditPin={() => {
+          if (selection?.type !== 'pin') {
+            return;
+          }
+
+          const pin = pins.find((item) => item.id === selection.id);
+          if (pin) {
+            setEditingPin(pin);
+          }
+        }}
+        onDeletePin={() => {
+          if (selection?.type !== 'pin') {
+            return;
+          }
+
+          const pinId = selection.id;
+          Alert.alert('Delete pin', 'Remove this pin?', [
+            { text: 'Cancel', style: 'cancel' },
+            {
+              text: 'Delete',
+              style: 'destructive',
+              onPress: () => {
+                void removePin(pinId).then(() => {
+                  setSelection(null);
+                });
+              },
+            },
+          ]);
+        }}
       />
 
       {/* place pin message */}
@@ -80,6 +117,29 @@ export function MapScreen() {
               latitude: draftPin[1],
             });
             setDraftPin(null);
+          }}
+        />
+      )}
+
+      {editingPin && (
+        <PinDraftForm
+          key={editingPin.id}
+          title="Edit pin"
+          initialName={editingPin.name}
+          initialDescription={editingPin.description}
+          initialPhotoUri={editingPin.photoUri}
+          onCancel={() => setEditingPin(null)}
+          onSave={async (pin) => {
+            const saved = await editPin(editingPin.id, pin);
+            setSelection({
+              type: 'pin',
+              id: saved.id,
+              name: saved.name,
+              description: saved.description,
+              photoUri: saved.photoUri,
+              center: [saved.longitude, saved.latitude],
+            });
+            setEditingPin(null);
           }}
         />
       )}

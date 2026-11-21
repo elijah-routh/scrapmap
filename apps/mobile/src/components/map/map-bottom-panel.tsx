@@ -6,7 +6,9 @@ import {
   Text,
   StyleSheet,
   Pressable,
+  View,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 import BottomSheet, {
   BottomSheetView,
@@ -24,12 +26,16 @@ import type { MapSelection } from '@/types/map-selection';
 type MapBottomPanelProps = {
   selection: MapSelection | null;
   onClearSelection: () => void;
+  onEditPin: () => void;
+  onDeletePin: () => void;
   isPlacingPin: boolean;
 };
 
 export function MapBottomPanel({
   selection,
   onClearSelection,
+  onEditPin,
+  onDeletePin,
   isPlacingPin,
 }: MapBottomPanelProps) {
   const bottomSheetRef = useRef<BottomSheet>(null);
@@ -61,6 +67,7 @@ export function MapBottomPanel({
 
   const isRegion = selection?.type === 'region';
   const isWonder = selection?.type === 'wonder';
+  const isPin = selection?.type === 'pin';
 
   const descriptionBody = useMemo(() => {
     if (!selection) {
@@ -83,6 +90,8 @@ export function MapBottomPanel({
           pointDescription(selection.name) ??
           'Add a description for this feature in assets/content/point-content.json.'
         );
+      case 'pin':
+        return selection.description || 'No description yet.';
     }
   }, [selection]);
 
@@ -98,8 +107,8 @@ export function MapBottomPanel({
         return regionPhotoSource(selection.id);
       case 'point':
         return pointPhotoSource(selection.name);
-      default:
-        return null;
+      case 'pin':
+        return selection.photoUri ? { uri: selection.photoUri } : null;
     }
   }, [selection]);
 
@@ -120,11 +129,13 @@ export function MapBottomPanel({
             {/* Selected geographical feature */}
 
             <Text style={styles.category}>
-              {isRegion
-                ? 'GEOGRAPHICAL REGION'
-                : isWonder
-                  ? 'WONDER'
-                  : 'GEOGRAPHICAL FEATURE'}
+              {isPin
+                ? 'YOUR PIN'
+                : isRegion
+                  ? 'GEOGRAPHICAL REGION'
+                  : isWonder
+                    ? 'WONDER'
+                    : 'GEOGRAPHICAL FEATURE'}
             </Text>
 
             {heroImage ? (
@@ -136,9 +147,29 @@ export function MapBottomPanel({
               />
             ) : null}
 
-            <Text style={styles.title}>
-              {selection.name}
-            </Text>
+            <View style={styles.titleRow}>
+              <Text style={[styles.title, styles.titleText]}>
+                {selection.name}
+              </Text>
+              {isPin ? (
+                <View style={styles.pinActions}>
+                  <Pressable
+                    accessibilityLabel="Edit pin"
+                    style={styles.iconButton}
+                    onPress={onEditPin}
+                  >
+                    <Ionicons name="pencil" size={22} color="#26352A" />
+                  </Pressable>
+                  <Pressable
+                    accessibilityLabel="Delete pin"
+                    style={styles.iconButton}
+                    onPress={onDeletePin}
+                  >
+                    <Ionicons name="trash-outline" size={22} color="#8C3A3A" />
+                  </Pressable>
+                </View>
+              ) : null}
+            </View>
 
             <Text style={styles.description}>{descriptionBody}</Text>
 
@@ -220,6 +251,30 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: '700',
     color: '#26352A',
+  },
+
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+
+  titleText: {
+    flex: 1,
+  },
+
+  pinActions: {
+    flexDirection: 'row',
+    gap: 4,
+  },
+
+  iconButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#F0F0F3',
   },
 
   description: {

@@ -5,7 +5,7 @@ import type { FeatureCollection, Point } from 'geojson';
 import { SymbolLabelPair } from '@/components/map/layers/symbol-label-pair';
 import { LABEL_TEXT_SIZE } from '@/constants/map-label-tiers';
 
-import type { MapSelection } from '@/types/map-selection';
+import { pressedCenter, type MapSelection } from '@/types/map-selection';
 
 import {
   WONDER_LABEL_VISIBILITY,
@@ -65,6 +65,7 @@ export function WonderLabels({
                 type: 'wonder',
                 id,
                 name,
+                center: pressedCenter(feature, event.nativeEvent.lngLat),
               });
             }
           : undefined

@@ -2,17 +2,18 @@ import { View, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 type MapControlsProps = {
+  isCreating: boolean;
   onCreatePress: () => void;
 };
 
-export function MapControls({ onCreatePress }: MapControlsProps) {
+export function MapControls({ isCreating, onCreatePress }: MapControlsProps) {
   return (
     <View style={styles.container}>
 
       <Pressable
         style={styles.button}
         onPress={onCreatePress}>
-        <Ionicons name="add" size={28} color="#333" />
+        <Ionicons name={isCreating ? 'close' : 'add'} size={28} color="#333" />
       </Pressable>
 
       <Pressable style={styles.button}>

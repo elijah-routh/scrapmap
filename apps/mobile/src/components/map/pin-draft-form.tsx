@@ -13,6 +13,10 @@ import * as ImagePicker from 'expo-image-picker';
 import { BottomTabInset, Spacing } from '@/constants/theme';
 
 type PinDraftFormProps = {
+  title?: string;
+  initialName?: string;
+  initialDescription?: string;
+  initialPhotoUri?: string | null;
   onSave: (pin: {
     name: string;
     description: string;
@@ -21,10 +25,17 @@ type PinDraftFormProps = {
   onCancel: () => void;
 };
 
-export function PinDraftForm({ onSave, onCancel }: PinDraftFormProps) {
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [photoUri, setPhotoUri] = useState<string | null>(null);
+export function PinDraftForm({
+  title = 'Save pin',
+  initialName = '',
+  initialDescription = '',
+  initialPhotoUri = null,
+  onSave,
+  onCancel,
+}: PinDraftFormProps) {
+  const [name, setName] = useState(initialName);
+  const [description, setDescription] = useState(initialDescription);
+  const [photoUri, setPhotoUri] = useState<string | null>(initialPhotoUri);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -72,7 +83,7 @@ export function PinDraftForm({ onSave, onCancel }: PinDraftFormProps) {
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>Save pin</Text>
+      <Text style={styles.title}>{title}</Text>
 
       <TextInput
         value={name}

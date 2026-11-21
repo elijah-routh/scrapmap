@@ -5,7 +5,7 @@ import type { FeatureCollection, Point } from 'geojson';
 import { SymbolLabelPair } from '@/components/map/layers/symbol-label-pair';
 import { LABEL_TEXT_SIZE } from '@/constants/map-label-tiers';
 
-import type { MapSelection } from '@/types/map-selection';
+import { pressedCenter, type MapSelection } from '@/types/map-selection';
 
 import {
   PHYSICAL_POINT_SORT_KEY,
@@ -78,6 +78,7 @@ export function PhysicalLabels({
                     type: 'region',
                     name,
                     id,
+                    center: pressedCenter(feature, event.nativeEvent.lngLat),
                   });
                 }
               : undefined
@@ -116,6 +117,7 @@ export function PhysicalLabels({
                   onLabelPress?.({
                     type: 'point',
                     name,
+                    center: pressedCenter(feature, event.nativeEvent.lngLat),
                   });
                 }
               : undefined

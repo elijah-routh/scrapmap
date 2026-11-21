@@ -3,6 +3,12 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import type { NewUserPin, UserPin } from '@/types/user-pin';
 
+export type PinEdits = {
+  name: string;
+  description: string;
+  photoUri: string | null;
+};
+
 const DATABASE_VERSION = 1;
 
 const LIST_PINS = `
@@ -71,6 +77,74 @@ export async function insertPin(db: SQLiteDatabase, pin: NewUserPin) {
     latitude: pin.latitude,
     createdAt,
   } satisfies UserPin;
+}
+
+export async function updatePin(db: SQLiteDatabase, id: number, edits: PinEdits) {
+  const existing = await db.getFirstAsync<UserPin>(
+    `SELECT
+      id,
+      name,
+      description,
+      photo_uri AS photoUri,
+      longitude,
+      latitude,
+      created_at AS createdAt
+    FROM pins
+    WHERE id = ?`,
+    id
+  );
+
+  if (!existing) {
+    throw new Error('Pin not found');
+  }
+
+  let photoUri = edits.photoUri;
+
+  if (edits.photoUri && edits.photoUri !== existing.photoUri) {
+    photoUri = await copyPinPhoto(edits.photoUri);
+    if (existing.photoUri) {
+      deleteStoredPhoto(existing.photoUri);
+    }
+  }
+
+  const name = edits.name.trim();
+  const description = edits.description.trim();
+
+  await db.runAsync(
+    'UPDATE pins SET name = ?, description = ?, photo_uri = ? WHERE id = ?',
+    name,
+    description,
+    photoUri,
+    id
+  );
+
+  return {
+    ...existing,
+    name,
+    description,
+    photoUri,
+  } satisfies UserPin;
+}
+
+export async function deletePin(db: SQLiteDatabase, id: number) {
+  const existing = await db.getFirstAsync<{ photoUri: string | null }>(
+    'SELECT photo_uri AS photoUri FROM pins WHERE id = ?',
+    id
+  );
+
+  await db.runAsync('DELETE FROM pins WHERE id = ?', id);
+
+  if (existing?.photoUri) {
+    deleteStoredPhoto(existing.photoUri);
+  }
+}
+
+function deleteStoredPhoto(uri: string) {
+  const file = new File(uri);
+
+  if (file.exists) {
+    file.delete();
+  }
 }
 
 async function copyPinPhoto(sourceUri: string) {

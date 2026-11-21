@@ -1,9 +1,10 @@
-import { useState, useRef, useMemo } from 'react';
+import { useEffect, useState, useRef, useMemo } from 'react';
 
 import {
   Camera,
   Map,
   Marker,
+  type CameraRef,
 } from '@maplibre/maplibre-react-native';
 
 import { Ionicons } from '@expo/vector-icons';
@@ -45,6 +46,9 @@ const regionCandidates =
 
 const EMPTY_LABELS = emptyPointCollection();
 
+/** Matches the selected-feature snap in the bottom sheet. */
+const SELECTED_SHEET_FRACTION = 0.5;
+
 // --------------------------------------------------
 // Props
 // --------------------------------------------------
@@ -79,6 +83,8 @@ export function WorldMap({
     useState<MapViewport | null>(null);
 
   const mapRef = useRef<React.ElementRef<typeof Map>>(null);
+  const cameraRef = useRef<CameraRef>(null);
+  const mapHeight = useRef(0);
 
   function updateViewport(next: MapViewport) {
     setViewport((previous) => {
@@ -109,6 +115,33 @@ export function WorldMap({
     updateViewport({ bounds: resolvedBounds, zoom });
   }
 
+  async function focusAbovePanel(center: [number, number]) {
+    const height = mapHeight.current;
+
+    if (!mapRef.current || height === 0) {
+      return;
+    }
+
+    const featurePoint = await mapRef.current.project(center);
+    const shiftedCenter = await mapRef.current.unproject([
+      featurePoint[0],
+      featurePoint[1] + (height * SELECTED_SHEET_FRACTION) / 2,
+    ]);
+
+    cameraRef.current?.easeTo({
+      center: shiftedCenter,
+      duration: 450,
+    });
+  }
+
+  useEffect(() => {
+    if (!selection) {
+      return;
+    }
+
+    void focusAbovePanel(selection.center);
+  }, [selection]);
+
   const placedLabels = useMemo(() => {
     if (!viewport) {
       return {
@@ -131,7 +164,18 @@ export function WorldMap({
   }, [viewport]);
 
   return (
-    <View style={styles.container}>
+    <View
+      style={styles.container}
+      onLayout={(event) => {
+        const nextHeight = event.nativeEvent.layout.height;
+        const hadHeight = mapHeight.current > 0;
+        mapHeight.current = nextHeight;
+
+        if (!hadHeight && selection) {
+          void focusAbovePanel(selection.center);
+        }
+      }}
+    >
       <Map
         ref={mapRef}
         style={styles.map}
@@ -169,6 +213,7 @@ export function WorldMap({
         }}
       >
         <Camera
+          ref={cameraRef}
           initialViewState={WORLD_VIEW}
           minZoom={WORLD_MIN_ZOOM}
           maxZoom={WORLD_MAX_ZOOM}
@@ -202,6 +247,19 @@ export function WorldMap({
             key={pin.id}
             lngLat={[pin.longitude, pin.latitude]}
             anchor="bottom"
+            onPress={(event) => {
+              event.stopPropagation();
+              if (isPlacingPin) return;
+
+              onSelectFeature({
+                type: 'pin',
+                id: pin.id,
+                name: pin.name,
+                description: pin.description,
+                photoUri: pin.photoUri,
+                center: [pin.longitude, pin.latitude],
+              });
+            }}
           >
             <Ionicons name="location" size={36} color="#537A5A" />
           </Marker>
