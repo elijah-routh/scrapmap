@@ -18,7 +18,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.mapscrap"
+      "package": "com.terratrot.app"
     },
     "plugins": [
       "expo-router",
@@ -51,6 +51,16 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "079ff711-c9c9-4e78-81a6-fe2a0fdc9f20"
+      }
     }
   }
 }

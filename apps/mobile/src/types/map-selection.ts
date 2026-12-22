@@ -15,6 +15,19 @@ export function pressedCenter(
   return fallback;
 }
 
+export function destinationKey(selection: MapSelection): string {
+  switch (selection.type) {
+    case 'wonder':
+      return `wonder:${selection.id}`;
+    case 'region':
+      return `region:${selection.id}`;
+    case 'point':
+      return `point:${selection.name}`;
+    case 'pin':
+      return `pin:${selection.id}`;
+  }
+}
+
 export type MapSelection =
   | {
       type: 'wonder';

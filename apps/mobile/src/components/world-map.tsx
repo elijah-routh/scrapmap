@@ -14,6 +14,7 @@ import {
   View,
 } from 'react-native';
 
+import { PhotoHighlightMarker } from '@/components/map/photo-highlight-marker';
 import { DetailedAtlas } from '@/components/map/layers/detailed-atlas';
 
 import { PhysicalLabels } from '@/components/map/layers/physical-labels';
@@ -22,8 +23,10 @@ import { WonderLabels } from '@/components/map/layers/wonder-labels';
 import { SelectedRegionOutline } from
   '@/components/map/layers/selected-region-outline';
 
-import type { MapSelection } from '@/types/map-selection';
+import { usePhotoHighlights } from '@/hooks/use-photo-highlights';
+import { destinationKey, type MapSelection } from '@/types/map-selection';
 import type { UserPin } from '@/types/user-pin';
+import type { MapFilter } from '@/components/map/map-filter-bar';
 
 import {
   OFFLINE_MAP_STYLE,
@@ -32,8 +35,13 @@ import {
   WORLD_VIEW,
 } from '@/constants/map';
 
-import { emptyPointCollection } from '@/utils/map/label-offset-placement';
+import {
+  emptyPointCollection,
+  pixelsToLatitudeDegrees,
+} from '@/utils/map/label-offset-placement';
 import { buildPlacedLabelLayers } from '@/utils/map/label-placement-sources';
+import { collectPhotoHighlightPool } from '@/utils/map/photo-highlight-pool';
+import { labelZoomRangeForSelection } from '@/utils/map/selection-label-zoom';
 
 import {
   mapBoundsChanged,
@@ -59,6 +67,7 @@ type WorldMapProps = {
   isPlacingPin: boolean;
   draftPin: [number, number] | null;
   pins: UserPin[];
+  mapFilter: MapFilter;
   onPlacePin: (lngLat: [number, number]) => void;
 };
 
@@ -77,6 +86,7 @@ export function WorldMap({
   isPlacingPin,
   draftPin,
   pins,
+  mapFilter,
   onPlacePin,
 }: WorldMapProps) {
   const [viewport, setViewport] =
@@ -115,22 +125,49 @@ export function WorldMap({
     updateViewport({ bounds: resolvedBounds, zoom });
   }
 
-  async function focusAbovePanel(center: [number, number]) {
+  async function focusAbovePanel(target: MapSelection) {
     const height = mapHeight.current;
 
     if (!mapRef.current || height === 0) {
       return;
     }
 
-    const featurePoint = await mapRef.current.project(center);
-    const shiftedCenter = await mapRef.current.unproject([
-      featurePoint[0],
-      featurePoint[1] + (height * SELECTED_SHEET_FRACTION) / 2,
-    ]);
+    const currentZoom =
+      (await mapRef.current.getZoom()) ??
+      viewport?.zoom ??
+      WORLD_VIEW.zoom;
+
+    const labelRange = labelZoomRangeForSelection(target, {
+      wondersOnly: mapFilter === 'Wonders',
+      regionCandidates,
+    });
+
+    const zoom =
+      labelRange != null && currentZoom < labelRange.min
+        ? Math.min(labelRange.min, WORLD_MAX_ZOOM)
+        : undefined;
+
+    const sheetShift = (height * SELECTED_SHEET_FRACTION) / 2;
+    let center: [number, number];
+
+    if (zoom != null) {
+      const [longitude, latitude] = target.center;
+      center = [
+        longitude,
+        latitude - pixelsToLatitudeDegrees(sheetShift, zoom, latitude),
+      ];
+    } else {
+      const featurePoint = await mapRef.current.project(target.center);
+      center = await mapRef.current.unproject([
+        featurePoint[0],
+        featurePoint[1] + sheetShift,
+      ]);
+    }
 
     cameraRef.current?.easeTo({
-      center: shiftedCenter,
+      center,
       duration: 450,
+      ...(zoom != null ? { zoom } : {}),
     });
   }
 
@@ -139,8 +176,11 @@ export function WorldMap({
       return;
     }
 
-    void focusAbovePanel(selection.center);
+    void focusAbovePanel(selection);
   }, [selection]);
+
+  const showPlaces = mapFilter === 'Explore';
+  const showWonders = mapFilter === 'Explore' || mapFilter === 'Wonders';
 
   const placedLabels = useMemo(() => {
     if (!viewport) {
@@ -156,12 +196,40 @@ export function WorldMap({
       viewport.zoom,
       {
         regionCandidates,
-        showRegions: true,
-        showPoints: true,
-        showWonders: true,
+        showRegions: showPlaces,
+        showPoints: showPlaces,
+        showWonders,
+        wondersOnly: mapFilter === 'Wonders',
       }
     );
-  }, [viewport]);
+  }, [viewport, showPlaces, showWonders, mapFilter]);
+
+  const photoPool = useMemo(() => {
+    if (!viewport || isPlacingPin) {
+      return [];
+    }
+
+    const pool = collectPhotoHighlightPool({
+      bounds: viewport.bounds,
+      zoom: viewport.zoom,
+      regionCandidates,
+      pins,
+      showRegions: showPlaces,
+      showPoints: showPlaces,
+      showWonders,
+      showPins: mapFilter !== 'Wonders',
+      wondersOnly: mapFilter === 'Wonders',
+    });
+
+    if (!selection) {
+      return pool;
+    }
+
+    const selectedKey = destinationKey(selection);
+    return pool.filter((item) => item.key !== selectedKey);
+  }, [viewport, isPlacingPin, pins, showPlaces, showWonders, mapFilter, selection]);
+
+  const photoHighlights = usePhotoHighlights(photoPool);
 
   return (
     <View
@@ -172,7 +240,7 @@ export function WorldMap({
         mapHeight.current = nextHeight;
 
         if (!hadHeight && selection) {
-          void focusAbovePanel(selection.center);
+          void focusAbovePanel(selection);
         }
       }}
     >
@@ -228,8 +296,8 @@ export function WorldMap({
 
         {/* Interactive geographical labels */}
         <PhysicalLabels
-          showPoints={true}
-          showRegions={true}
+          showPoints={showPlaces}
+          showRegions={showPlaces}
           interactive={!isPlacingPin}
           regionLabels={placedLabels.regionLabels}
           pointLabels={placedLabels.physicalPoints}
@@ -237,6 +305,7 @@ export function WorldMap({
         />
 
         <WonderLabels
+          visible={showWonders}
           interactive={!isPlacingPin}
           wonderLabels={placedLabels.wonderPoints}
           onLabelPress={onSelectFeature}
@@ -270,6 +339,14 @@ export function WorldMap({
             <Ionicons name="location" size={36} color="#8C5A3A" />
           </Marker>
         )}
+
+        {photoHighlights.map((highlight) => (
+          <PhotoHighlightMarker
+            key={highlight.key}
+            highlight={highlight}
+            onPress={onSelectFeature}
+          />
+        ))}
       </Map>
     </View>
   );

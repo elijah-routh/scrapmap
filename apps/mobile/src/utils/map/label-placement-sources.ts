@@ -4,6 +4,7 @@ import {
   LABEL_TEXT_SIZE,
   LABEL_ZOOM,
   LABEL_PLACEMENT,
+  focusedWonderZoomRange,
 } from '@/constants/map-label-tiers';
 
 import {
@@ -84,14 +85,9 @@ function visiblePhysicalPoints(
 
 function visibleWonders(
   bounds: MapBounds,
-  zoom: number
+  zoom: number,
+  wondersOnly: boolean
 ): Feature<Point>[] {
-  const { min, max } = LABEL_ZOOM.wonder;
-
-  if (!isZoomInRange(zoom, min, max)) {
-    return [];
-  }
-
   const features: Feature<Point>[] = [];
 
   for (const feature of wonderPoints.features) {
@@ -105,13 +101,28 @@ function visibleWonders(
       continue;
     }
 
+    const zoomRange = wondersOnly
+      ? focusedWonderZoomRange(feature.properties?.priority)
+      : LABEL_ZOOM.wonder;
+
+    if (!isZoomInRange(zoom, zoomRange.min, zoomRange.max)) {
+      continue;
+    }
+
     const coordinates = feature.geometry.coordinates as [number, number];
 
     if (!isPointVisible(coordinates, bounds)) {
       continue;
     }
 
-    features.push(feature as Feature<Point>);
+    features.push({
+      ...feature,
+      properties: {
+        ...feature.properties,
+        labelMinZoom: zoomRange.min,
+        labelMaxZoom: zoomRange.max,
+      },
+    } as Feature<Point>);
   }
 
   return features;
@@ -206,13 +217,17 @@ function wonderItems(features: Feature<Point>[]): LabelPlacementItem[] {
 
     const coordinates = feature.geometry.coordinates as [number, number];
     const sortKey = wonderSortKeyFromPriority(props.priority);
+    const labelMinZoom =
+      typeof props.labelMinZoom === 'number'
+        ? props.labelMinZoom
+        : LABEL_ZOOM.wonder.min;
 
     items.push({
       id: `wonder:${wonderId}`,
       coordinates,
       text: name,
       textSize: LABEL_TEXT_SIZE.wonder,
-      labelMinZoom: LABEL_ZOOM.wonder.min,
+      labelMinZoom,
       sortKey,
       textPaddingPx: LABEL_PLACEMENT.paddingPx,
     });
@@ -252,6 +267,8 @@ export function buildPlacedLabelLayers(
     showRegions: boolean;
     showPoints: boolean;
     showWonders: boolean;
+    /** Wonders are the only labels, so they can appear further zoomed out. */
+    wondersOnly: boolean;
   }
 ): PlacedLabelLayers {
   const empty = emptyPointCollection();
@@ -279,7 +296,7 @@ export function buildPlacedLabelLayers(
     : [];
 
   const wonderFeatures = options.showWonders
-    ? visibleWonders(bounds, zoom)
+    ? visibleWonders(bounds, zoom, options.wondersOnly)
     : [];
 
   const placementItems = [

@@ -8,8 +8,8 @@ import { LABEL_TEXT_SIZE } from '@/constants/map-label-tiers';
 import { pressedCenter, type MapSelection } from '@/types/map-selection';
 
 import {
-  WONDER_LABEL_VISIBILITY,
   WONDER_SORT_KEY,
+  wonderLabelVisibility,
 } from '@/utils/map/label-expressions';
 
 import { emptyPointCollection } from '@/utils/map/label-offset-placement';
@@ -76,7 +76,7 @@ export function WonderLabels({
         textField={['get', 'name']}
         textSize={LABEL_TEXT_SIZE.wonder}
         sortKey={WONDER_SORT_KEY}
-        filter={WONDER_LABEL_VISIBILITY}
+        filter={wonderLabelVisibility()}
         textColor={WONDER_STYLE.color}
         haloColor={WONDER_STYLE.haloColor}
         haloWidth={WONDER_STYLE.haloWidth}

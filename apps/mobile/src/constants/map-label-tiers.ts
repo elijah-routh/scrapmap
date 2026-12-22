@@ -9,8 +9,23 @@ export const LABEL_ZOOM = {
   mediumRegion: { min: 2, max: 4 },
   smallRegion: { min: 4, max: 5 },
   point: { min: 3, max: 5 },
+  /** Shared map. The wonders-only filter uses {@link focusedWonderZoomRange}. */
   wonder: { min: 4, max: 5 },
 } as const;
+
+/** Wonders-only filter: the set can appear further out than on the shared map. */
+export function focusedWonderZoomRange(priority: unknown): {
+  min: number;
+  max: number;
+} {
+  const max = LABEL_ZOOM.wonder.max;
+
+  if (priority === 'Global') {
+    return { min: 1, max };
+  }
+
+  return { min: 2, max };
+}
 
 export const LABEL_TEXT_SIZE = {
   region: 15,

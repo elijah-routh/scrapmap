@@ -41,6 +41,8 @@ export function placementPriorityKey(
 
 const EARTH_RADIUS_M = 6_378_137;
 
+const METERS_PER_DEGREE_LAT = 111_320;
+
 function metersPerPixel(zoom: number, latitude: number): number {
   const latRad = (latitude * Math.PI) / 180;
   const scale = 256 * 2 ** zoom;
@@ -58,16 +60,24 @@ function pixelToDegreeExtents(
   const heightM = heightPx * mpp;
 
   const latRad = (latitude * Math.PI) / 180;
-  const metersPerDegreeLat = 111_320;
   const metersPerDegreeLng = Math.max(
-    metersPerDegreeLat * Math.cos(latRad),
+    METERS_PER_DEGREE_LAT * Math.cos(latRad),
     1
   );
 
   return {
     halfWidthLng: widthM / 2 / metersPerDegreeLng,
-    halfHeightLat: heightM / 2 / metersPerDegreeLat,
+    halfHeightLat: heightM / 2 / METERS_PER_DEGREE_LAT,
   };
+}
+
+/** Degrees of latitude covered by a vertical screen distance at this zoom. */
+export function pixelsToLatitudeDegrees(
+  pixels: number,
+  zoom: number,
+  latitude: number,
+): number {
+  return (pixels * metersPerPixel(zoom, latitude)) / METERS_PER_DEGREE_LAT;
 }
 
 function estimateTextBoxPixels(
@@ -111,15 +121,14 @@ function offsetEmToDegrees(
 
   const mpp = metersPerPixel(zoom, latitude);
   const latRad = (latitude * Math.PI) / 180;
-  const metersPerDegreeLat = 111_320;
   const metersPerDegreeLng = Math.max(
-    metersPerDegreeLat * Math.cos(latRad),
+    METERS_PER_DEGREE_LAT * Math.cos(latRad),
     1
   );
 
   return {
     deltaLng: (shiftXPx * mpp) / metersPerDegreeLng,
-    deltaLat: (shiftYPx * mpp) / metersPerDegreeLat,
+    deltaLat: (shiftYPx * mpp) / METERS_PER_DEGREE_LAT,
   };
 }
 

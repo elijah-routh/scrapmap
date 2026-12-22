@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, View, Text, StyleSheet } from 'react-native';
 
 import { WorldMap } from '../world-map';
-import { MapFilterBar } from './map-filter-bar';
+import { MapFilterBar, selectionMatchesFilter, type MapFilter } from './map-filter-bar';
 import { MapControls } from './map-controls';
 import { MapBottomPanel } from './map-bottom-panel';
 import { PinDraftForm } from './pin-draft-form';
@@ -10,6 +10,8 @@ import { PinDraftForm } from './pin-draft-form';
 import { BottomTabInset, Spacing } from '@/constants/theme';
 import { useMapSelection } from '@/hooks/use-map-selection';
 import { usePins } from '@/hooks/use-pins';
+import { useStars } from '@/hooks/use-stars';
+import { destinationKey } from '@/types/map-selection';
 import type { UserPin } from '@/types/user-pin';
 
 export function MapScreen() {
@@ -18,7 +20,18 @@ export function MapScreen() {
   const [isPlacingPin, setIsPlacingPin] = useState(false);
   const [draftPin, setDraftPin] = useState<[number, number] | null>(null);
   const [editingPin, setEditingPin] = useState<UserPin | null>(null);
+  const [mapFilter, setMapFilter] = useState<MapFilter>('Explore');
   const { pins, addPin, editPin, removePin } = usePins();
+  const { stars, refreshStars, toggleStar } = useStars();
+  const selectedIsStarred = selection
+    ? stars.some((star) => star.key === destinationKey(selection))
+    : false;
+
+  useEffect(() => {
+    if (!selectionMatchesFilter(selection, mapFilter)) {
+      setSelection(null);
+    }
+  }, [mapFilter, selection, setSelection]);
 
   function handlePlacePin(lngLat: [number, number]) {
     setDraftPin(lngLat);
@@ -39,13 +52,14 @@ export function MapScreen() {
         onSelectFeature={setSelection}
         isPlacingPin={isPlacingPin}
         draftPin={draftPin}
-        pins={pins}
+        pins={mapFilter === 'Wonders' ? [] : pins}
+        mapFilter={mapFilter}
         onPlacePin={handlePlacePin}
       />
 
       {/* Floating UI */}
       <View style={styles.topContainer}>
-        <MapFilterBar />
+        <MapFilterBar selected={mapFilter} onSelect={setMapFilter} />
       </View>
 
       <View style={styles.controlsContainer}>
@@ -68,6 +82,12 @@ export function MapScreen() {
       <MapBottomPanel
         selection={selection}
         isPlacingPin={isPlacingPin || draftPin !== null || editingPin !== null}
+        isStarred={selectedIsStarred}
+        onToggleStar={() => {
+          if (selection) {
+            void toggleStar(selection);
+          }
+        }}
         onClearSelection={() => setSelection(null)}
         onEditPin={() => {
           if (selection?.type !== 'pin') {
@@ -93,6 +113,7 @@ export function MapScreen() {
               onPress: () => {
                 void removePin(pinId).then(() => {
                   setSelection(null);
+                  void refreshStars();
                 });
               },
             },

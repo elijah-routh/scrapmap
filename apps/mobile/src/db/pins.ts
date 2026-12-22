@@ -2,6 +2,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import type { NewUserPin, UserPin } from '@/types/user-pin';
+import { removeStar, renameStar } from '@/db/stars';
 
 export type PinEdits = {
   name: string;
@@ -9,7 +10,7 @@ export type PinEdits = {
   photoUri: string | null;
 };
 
-const DATABASE_VERSION = 1;
+const DATABASE_VERSION = 2;
 
 const LIST_PINS = `
   SELECT
@@ -28,24 +29,43 @@ export async function migratePinsDb(db: SQLiteDatabase) {
   const result = await db.getFirstAsync<{ user_version: number }>(
     'PRAGMA user_version'
   );
-  const currentVersion = result?.user_version ?? 0;
+  let currentVersion = result?.user_version ?? 0;
 
   if (currentVersion >= DATABASE_VERSION) {
     return;
   }
 
-  await db.execAsync(`
-    PRAGMA journal_mode = 'wal';
-    CREATE TABLE IF NOT EXISTS pins (
-      id INTEGER PRIMARY KEY NOT NULL,
-      name TEXT NOT NULL,
-      description TEXT NOT NULL DEFAULT '',
-      photo_uri TEXT,
-      longitude REAL NOT NULL,
-      latitude REAL NOT NULL,
-      created_at INTEGER NOT NULL
-    );
-  `);
+  if (currentVersion === 0) {
+    await db.execAsync(`
+      PRAGMA journal_mode = 'wal';
+      CREATE TABLE IF NOT EXISTS pins (
+        id INTEGER PRIMARY KEY NOT NULL,
+        name TEXT NOT NULL,
+        description TEXT NOT NULL DEFAULT '',
+        photo_uri TEXT,
+        longitude REAL NOT NULL,
+        latitude REAL NOT NULL,
+        created_at INTEGER NOT NULL
+      );
+    `);
+    currentVersion = 1;
+  }
+
+  if (currentVersion === 1) {
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS stars (
+        key TEXT PRIMARY KEY NOT NULL,
+        kind TEXT NOT NULL,
+        ref TEXT NOT NULL,
+        name TEXT NOT NULL,
+        longitude REAL NOT NULL,
+        latitude REAL NOT NULL,
+        created_at INTEGER NOT NULL
+      );
+    `);
+    currentVersion = 2;
+  }
+
   await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION}`);
 }
 
@@ -117,6 +137,7 @@ export async function updatePin(db: SQLiteDatabase, id: number, edits: PinEdits)
     photoUri,
     id
   );
+  await renameStar(db, `pin:${id}`, name);
 
   return {
     ...existing,
@@ -133,6 +154,7 @@ export async function deletePin(db: SQLiteDatabase, id: number) {
   );
 
   await db.runAsync('DELETE FROM pins WHERE id = ?', id);
+  await removeStar(db, `pin:${id}`);
 
   if (existing?.photoUri) {
     deleteStoredPhoto(existing.photoUri);

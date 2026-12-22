@@ -1,27 +1,27 @@
 import { ScrollView, Text, Pressable, StyleSheet } from 'react-native';
-import { useState } from 'react';
 
-const filters = [
-  'Explore',
-  'My Map',
-  'Friends',
-  'National Parks',
-  'Landmarks',
-];
+import type { MapSelection } from '@/types/map-selection';
 
-export function MapFilterBar() {
-  const [selected, setSelected] = useState('Explore');
+export const MAP_FILTERS = ['Explore', 'My Map', 'Wonders'] as const;
 
+export type MapFilter = (typeof MAP_FILTERS)[number];
+
+type MapFilterBarProps = {
+  selected: MapFilter;
+  onSelect: (filter: MapFilter) => void;
+};
+
+export function MapFilterBar({ selected, onSelect }: MapFilterBarProps) {
   return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
       style={styles.container}
     >
-      {filters.map((filter) => (
+      {MAP_FILTERS.map((filter) => (
         <Pressable
           key={filter}
-          onPress={() => setSelected(filter)}
+          onPress={() => onSelect(filter)}
           style={[
             styles.filter,
             selected === filter && styles.selected,
@@ -39,6 +39,21 @@ export function MapFilterBar() {
       ))}
     </ScrollView>
   );
+}
+
+export function selectionMatchesFilter(
+  selection: MapSelection | null,
+  filter: MapFilter,
+) {
+  if (!selection || filter === 'Explore') {
+    return true;
+  }
+
+  if (filter === 'My Map') {
+    return selection.type === 'pin';
+  }
+
+  return selection.type === 'wonder';
 }
 
 const styles = StyleSheet.create({

@@ -6,7 +6,6 @@ import type {
 import { LABEL_ZOOM } from '@/constants/map-label-tiers';
 
 const { min: pointMin, max: pointMax } = LABEL_ZOOM.point;
-const { min: wonderMin, max: wonderMax } = LABEL_ZOOM.wonder;
 
 /** Per-feature {@link labelMinZoom} / {@link labelMaxZoom} from region generation. */
 export function regionLabelVisibility(): FilterSpecification {
@@ -26,13 +25,15 @@ export const PHYSICAL_POINT_VISIBILITY: FilterSpecification = [
   ['<=', ['zoom'], pointMax],
 ];
 
-/** Wonder landmarks — fixed 4 → 5. */
-export const WONDER_LABEL_VISIBILITY: FilterSpecification = [
-  'all',
-  ['has', 'name'],
-  ['>=', ['zoom'], wonderMin],
-  ['<=', ['zoom'], wonderMax],
-];
+/** Wonder landmarks. Each feature carries its own min and max zoom. */
+export function wonderLabelVisibility(): FilterSpecification {
+  return [
+    'all',
+    ['has', 'name'],
+    ['>=', ['zoom'], ['coalesce', ['get', 'labelMinZoom'], LABEL_ZOOM.wonder.min]],
+    ['<=', ['zoom'], ['coalesce', ['get', 'labelMaxZoom'], LABEL_ZOOM.wonder.max]],
+  ];
+}
 
 export const REGION_SORT_KEY: ExpressionSpecification = [
   'coalesce',

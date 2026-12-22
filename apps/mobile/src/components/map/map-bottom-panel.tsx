@@ -28,6 +28,8 @@ type MapBottomPanelProps = {
   onClearSelection: () => void;
   onEditPin: () => void;
   onDeletePin: () => void;
+  isStarred: boolean;
+  onToggleStar: () => void;
   isPlacingPin: boolean;
 };
 
@@ -36,6 +38,8 @@ export function MapBottomPanel({
   onClearSelection,
   onEditPin,
   onDeletePin,
+  isStarred,
+  onToggleStar,
   isPlacingPin,
 }: MapBottomPanelProps) {
   const bottomSheetRef = useRef<BottomSheet>(null);
@@ -119,6 +123,7 @@ export function MapBottomPanel({
       snapPoints={snapPoints}
       enableDynamicSizing={false}
       enablePanDownToClose={false}
+      containerStyle={styles.sheet}
       backgroundStyle={styles.background}
       handleIndicatorStyle={styles.handle}
     >
@@ -151,24 +156,37 @@ export function MapBottomPanel({
               <Text style={[styles.title, styles.titleText]}>
                 {selection.name}
               </Text>
-              {isPin ? (
-                <View style={styles.pinActions}>
-                  <Pressable
-                    accessibilityLabel="Edit pin"
-                    style={styles.iconButton}
-                    onPress={onEditPin}
-                  >
-                    <Ionicons name="pencil" size={22} color="#26352A" />
-                  </Pressable>
-                  <Pressable
-                    accessibilityLabel="Delete pin"
-                    style={styles.iconButton}
-                    onPress={onDeletePin}
-                  >
-                    <Ionicons name="trash-outline" size={22} color="#8C3A3A" />
-                  </Pressable>
-                </View>
-              ) : null}
+              <View style={styles.pinActions}>
+                <Pressable
+                  accessibilityLabel={isStarred ? 'Unstar destination' : 'Star destination'}
+                  style={styles.iconButton}
+                  onPress={onToggleStar}
+                >
+                  <Ionicons
+                    name={isStarred ? 'star' : 'star-outline'}
+                    size={22}
+                    color="#C4A035"
+                  />
+                </Pressable>
+                {isPin ? (
+                  <>
+                    <Pressable
+                      accessibilityLabel="Edit pin"
+                      style={styles.iconButton}
+                      onPress={onEditPin}
+                    >
+                      <Ionicons name="pencil" size={22} color="#26352A" />
+                    </Pressable>
+                    <Pressable
+                      accessibilityLabel="Delete pin"
+                      style={styles.iconButton}
+                      onPress={onDeletePin}
+                    >
+                      <Ionicons name="trash-outline" size={22} color="#8C3A3A" />
+                    </Pressable>
+                  </>
+                ) : null}
+              </View>
             </View>
 
             <Text style={styles.description}>{descriptionBody}</Text>
@@ -212,6 +230,11 @@ export function MapBottomPanel({
 }
 
 const styles = StyleSheet.create({
+  sheet: {
+    zIndex: 15,
+    elevation: 15,
+  },
+
   background: {
     backgroundColor: '#FFFFFF',
     borderTopLeftRadius: 24,
