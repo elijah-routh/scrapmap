@@ -1,33 +1,71 @@
-import { Layer, RasterSource } from '@maplibre/maplibre-react-native';
+import { Layer, VectorSource } from '@maplibre/maplibre-react-native';
 
+import {
+  ATLAS_LAYER_IDS,
+  ATLAS_SOURCE_ID,
+  ATLAS_SOURCE_LAYERS,
+  type LandColorMode,
+} from '@/constants/atlas-layers';
+import {
+  BIOME_FILL_COLOR,
+  ECOREGION_FILL_COLOR,
+} from '@/constants/biome-colors';
 import {
   ATLAS_PMTILES_URL,
   ATLAS_SOURCE_MAX_ZOOM,
-  ATLAS_TILE_SIZE,
-  BASEMAP_TOP_LAYER_ID,
 } from '@/constants/map';
 
+type DetailedAtlasProps = {
+  landColorMode: LandColorMode;
+};
+
 /**
- * Offline illustrated atlas.
+ * Vector atlas from the bundled PMTiles archive.
  *
- * The source stops requesting new tiles at zoom 5. The camera may zoom
- * further and MapLibre enlarges those tiles. The layer is visible at every
- * zoom so this archive can be checked on its own.
+ * The source stops requesting new tiles at zoom 6. The camera may zoom
+ * further and MapLibre enlarges those vector tiles.
  */
-export function DetailedAtlas() {
+export function DetailedAtlas({ landColorMode }: DetailedAtlasProps) {
   return (
-    <RasterSource
-      id="atlas-tiles"
+    <VectorSource
+      id={ATLAS_SOURCE_ID}
       url={ATLAS_PMTILES_URL}
-      tileSize={ATLAS_TILE_SIZE}
       minzoom={0}
       maxzoom={ATLAS_SOURCE_MAX_ZOOM}
     >
       <Layer
-        id={BASEMAP_TOP_LAYER_ID}
-        type="raster"
-        source="atlas-tiles"
+        id={ATLAS_LAYER_IDS.ocean}
+        type="fill"
+        source-layer={ATLAS_SOURCE_LAYERS.ocean}
+        paint={{
+          'fill-color': '#8eb9d4',
+        }}
       />
-    </RasterSource>
+
+      <Layer
+        id={ATLAS_LAYER_IDS.land}
+        type="fill"
+        source-layer={ATLAS_SOURCE_LAYERS.land}
+        paint={{
+          'fill-color': '#cbb892',
+        }}
+      />
+
+      <Layer
+        id={ATLAS_LAYER_IDS.ecoregions}
+        type="fill"
+        source-layer={ATLAS_SOURCE_LAYERS.ecoregions}
+        layout={{
+          visibility: landColorMode === 'land' ? 'none' : 'visible',
+        }}
+        paint={{
+          'fill-color':
+            landColorMode === 'biomes'
+              ? BIOME_FILL_COLOR
+              : ECOREGION_FILL_COLOR,
+          'fill-opacity': 0.92,
+        }}
+      />
+    </VectorSource>
   );
 }

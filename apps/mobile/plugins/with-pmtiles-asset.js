@@ -11,6 +11,7 @@ const {
 const SOURCE_RELATIVE_PATH = 'assets/tiles/atlas.pmtiles';
 const ASSET_FILE_NAME = 'atlas.pmtiles';
 const GRADLE_MARKER = 'offline-atlas-pmtiles';
+const GRADLE_COPY_MARKER = 'offline-atlas-pmtiles-copy';
 
 function readGradleContents(modResults) {
   return typeof modResults === 'string' ? modResults : modResults.contents;
@@ -71,6 +72,17 @@ function withAndroidPmtiles(config) {
     assertAtlasExists(config.modRequest.projectRoot);
 
     let contents = readGradleContents(config.modResults);
+
+    if (!contents.includes(GRADLE_COPY_MARKER)) {
+      contents += `
+// ${GRADLE_COPY_MARKER}: refresh the bundled atlas on every native build
+tasks.register("copyAtlasPmtiles", Copy) {
+    from("../../assets/tiles/atlas.pmtiles")
+    into("src/main/assets")
+}
+tasks.named("preBuild").configure { dependsOn("copyAtlasPmtiles") }
+`;
+    }
 
     if (!contents.includes(GRADLE_MARKER)) {
       const noCompressLine = `\n        // ${GRADLE_MARKER}: allow range reads of atlas.pmtiles\n        noCompress += "pmtiles"`;
