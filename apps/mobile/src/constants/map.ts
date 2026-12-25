@@ -23,9 +23,16 @@ export const ATLAS_PMTILES_URL = 'pmtiles://asset://atlas.pmtiles';
 /** QGIS export contains tiles through this zoom. */
 export const ATLAS_SOURCE_MAX_ZOOM = 6;
 
-/** Prevents MapLibre from loading a hosted basemap. Atlas vectors are added as a VectorSource. */
+/** Font stacks must match a face served by `glyphs` in the map style. */
+export const MAP_LABEL_FONTS = ['Open Sans Regular', 'Arial Unicode MS Regular'];
+
+/**
+ * Prevents MapLibre from loading a hosted basemap. Atlas vectors are added as a
+ * VectorSource. Glyphs remain so symbol layers can draw labels.
+ */
 export const OFFLINE_MAP_STYLE: StyleSpecification = {
   version: 8,
+  glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
   sources: {},
   layers: [
     {

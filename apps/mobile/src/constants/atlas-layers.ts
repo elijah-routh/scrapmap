@@ -14,6 +14,11 @@ export const ATLAS_LAYER_IDS = {
   bathymetry: 'atlas-bathymetry',
   land: 'atlas-land',
   ecoregions: 'atlas-ecoregions',
+  lakes: 'atlas-lakes',
+  rivers: 'atlas-rivers',
+  regionLabels: 'atlas-region-labels',
+  regionOutlineFill: 'atlas-region-outline-fill',
+  regionOutline: 'atlas-region-outline',
 } as const;
 
 export type LandColorMode = 'biomes' | 'ecoregions' | 'land';

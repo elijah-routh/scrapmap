@@ -1,71 +1,22 @@
-import { Layer, VectorSource } from '@maplibre/maplibre-react-native';
-
-import {
-  ATLAS_LAYER_IDS,
-  ATLAS_SOURCE_ID,
-  ATLAS_SOURCE_LAYERS,
-  type LandColorMode,
-} from '@/constants/atlas-layers';
-import {
-  BIOME_FILL_COLOR,
-  ECOREGION_FILL_COLOR,
-} from '@/constants/biome-colors';
-import {
-  ATLAS_PMTILES_URL,
-  ATLAS_SOURCE_MAX_ZOOM,
-} from '@/constants/map';
+import { MapFeatureManager } from '@/components/map/features/map-feature-manager';
+import type { SelectedRegion } from '@/components/map/features/map-feature';
+import type { LandColorMode } from '@/constants/atlas-layers';
 
 type DetailedAtlasProps = {
   landColorMode: LandColorMode;
+  selectedRegion?: SelectedRegion | null;
+  onSelectRegion?: (region: SelectedRegion) => void;
 };
 
-/**
- * Vector atlas from the bundled PMTiles archive.
- *
- * The source stops requesting new tiles at zoom 6. The camera may zoom
- * further and MapLibre enlarges those vector tiles.
- */
-export function DetailedAtlas({ landColorMode }: DetailedAtlasProps) {
+/** Draws the registered atlas and overlay features. */
+export function DetailedAtlas({
+  landColorMode,
+  selectedRegion,
+  onSelectRegion,
+}: DetailedAtlasProps) {
   return (
-    <VectorSource
-      id={ATLAS_SOURCE_ID}
-      url={ATLAS_PMTILES_URL}
-      minzoom={0}
-      maxzoom={ATLAS_SOURCE_MAX_ZOOM}
-    >
-      <Layer
-        id={ATLAS_LAYER_IDS.ocean}
-        type="fill"
-        source-layer={ATLAS_SOURCE_LAYERS.ocean}
-        paint={{
-          'fill-color': '#8eb9d4',
-        }}
-      />
-
-      <Layer
-        id={ATLAS_LAYER_IDS.land}
-        type="fill"
-        source-layer={ATLAS_SOURCE_LAYERS.land}
-        paint={{
-          'fill-color': '#cbb892',
-        }}
-      />
-
-      <Layer
-        id={ATLAS_LAYER_IDS.ecoregions}
-        type="fill"
-        source-layer={ATLAS_SOURCE_LAYERS.ecoregions}
-        layout={{
-          visibility: landColorMode === 'land' ? 'none' : 'visible',
-        }}
-        paint={{
-          'fill-color':
-            landColorMode === 'biomes'
-              ? BIOME_FILL_COLOR
-              : ECOREGION_FILL_COLOR,
-          'fill-opacity': 0.92,
-        }}
-      />
-    </VectorSource>
+    <MapFeatureManager
+      context={{ landColorMode, selectedRegion, onSelectRegion }}
+    />
   );
 }

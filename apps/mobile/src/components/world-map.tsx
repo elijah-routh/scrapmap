@@ -2,6 +2,7 @@ import { Camera, Map } from '@maplibre/maplibre-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { DetailedAtlas } from '@/components/map/layers/detailed-atlas';
+import type { SelectedRegion } from '@/components/map/features/map-feature';
 import type { LandColorMode } from '@/constants/atlas-layers';
 import {
   OFFLINE_MAP_STYLE,
@@ -12,9 +13,15 @@ import {
 
 type WorldMapProps = {
   landColorMode: LandColorMode;
+  selectedRegion?: SelectedRegion | null;
+  onSelectRegion?: (region: SelectedRegion) => void;
 };
 
-export function WorldMap({ landColorMode }: WorldMapProps) {
+export function WorldMap({
+  landColorMode,
+  selectedRegion,
+  onSelectRegion,
+}: WorldMapProps) {
   return (
     <View style={styles.container}>
       <Map
@@ -27,7 +34,11 @@ export function WorldMap({ landColorMode }: WorldMapProps) {
           minZoom={WORLD_MIN_ZOOM}
           maxZoom={WORLD_MAX_ZOOM}
         />
-        <DetailedAtlas landColorMode={landColorMode} />
+        <DetailedAtlas
+          landColorMode={landColorMode}
+          selectedRegion={selectedRegion}
+          onSelectRegion={onSelectRegion}
+        />
       </Map>
     </View>
   );
