@@ -14,6 +14,7 @@ export const ATLAS_LAYER_IDS = {
   bathymetry: 'atlas-bathymetry',
   land: 'atlas-land',
   ecoregions: 'atlas-ecoregions',
+  hillshade: 'atlas-hillshade',
   lakes: 'atlas-lakes',
   rivers: 'atlas-rivers',
   regionLabels: 'atlas-region-labels',

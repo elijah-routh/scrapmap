@@ -23,6 +23,16 @@ export const ATLAS_PMTILES_URL = 'pmtiles://asset://atlas.pmtiles';
 /** QGIS export contains tiles through this zoom. */
 export const ATLAS_SOURCE_MAX_ZOOM = 6;
 
+/**
+ * Bundled transparent hillshade. Same `pmtiles://asset://` reader as the atlas.
+ */
+export const HILLSHADE_PMTILES_URL = 'pmtiles://asset://hillshade.pmtiles';
+
+/** Hillshade export contains 256px tiles through this zoom. */
+export const HILLSHADE_SOURCE_MAX_ZOOM = 6;
+
+export const HILLSHADE_TILE_SIZE = 256;
+
 /** Font stacks must match a face served by `glyphs` in the map style. */
 export const MAP_LABEL_FONTS = ['Open Sans Regular', 'Arial Unicode MS Regular'];
 
