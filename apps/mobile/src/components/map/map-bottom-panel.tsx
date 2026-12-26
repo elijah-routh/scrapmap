@@ -1,8 +1,11 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
+import { useSQLiteContext } from 'expo-sqlite';
 
 import type { SelectedRegion } from '@/components/map/features/map-feature';
+import { getLocationById } from '@/content/location-database';
+import type { LocationContent } from '@/content/location-content';
 
 type MapBottomPanelProps = {
   selection: SelectedRegion | null;
@@ -14,12 +17,47 @@ export function MapBottomPanel({
   selection,
   onClearSelection,
 }: MapBottomPanelProps) {
+  const db = useSQLiteContext();
   const bottomSheetRef = useRef<BottomSheet>(null);
   const snapPoints = useMemo(() => ['18%', '42%'], []);
+  const [loadedContent, setLoadedContent] = useState<{
+    selectionId: string;
+    content: LocationContent | null;
+  } | null>(null);
+  const content =
+    selection && loadedContent?.selectionId === selection.locationId
+      ? loadedContent.content
+      : null;
 
   useEffect(() => {
     bottomSheetRef.current?.snapToIndex(selection ? 1 : 0);
   }, [selection]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    if (!selection) {
+      return;
+    }
+
+    const selectionId = selection.locationId;
+
+    getLocationById(db, selectionId)
+      .then((location) => {
+        if (!cancelled) {
+          setLoadedContent({ selectionId, content: location });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLoadedContent({ selectionId, content: null });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [db, selection]);
 
   return (
     <BottomSheet
@@ -36,7 +74,10 @@ export function MapBottomPanel({
         {selection ? (
           <>
             <Text style={styles.category}>GEOGRAPHICAL REGION</Text>
-            <Text style={styles.title}>{selection.name}</Text>
+            <Text style={styles.title}>{content?.name ?? selection.name}</Text>
+            {content?.description ? (
+              <Text style={styles.description}>{content.description}</Text>
+            ) : null}
             <Pressable style={styles.button} onPress={onClearSelection}>
               <Text style={styles.buttonText}>Back to Explore</Text>
             </Pressable>

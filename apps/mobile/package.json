@@ -45,7 +45,10 @@
     "reset-project": "node ./scripts/reset-project.js",
     "android": "expo run:android",
     "ios": "expo run:ios",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "content:import": "node scripts/import-locations.mjs",
+    "content:build": "node scripts/build-content-db.mjs",
+    "content:generate": "node scripts/generate-geo-content.mjs"
   },
   "private": true
 }

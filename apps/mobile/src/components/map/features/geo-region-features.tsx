@@ -8,7 +8,10 @@ import type { FeatureCollection } from 'geojson';
 import type { FilterSpecification } from '@maplibre/maplibre-gl-style-spec';
 import type { NativeSyntheticEvent } from 'react-native';
 
-import type { MapFeature } from '@/components/map/features/map-feature';
+import type {
+  MapFeature,
+  RegionLabelPress,
+} from '@/components/map/features/map-feature';
 import { ATLAS_LAYER_IDS } from '@/constants/atlas-layers';
 import { MAP_LABEL_FONTS } from '@/constants/map';
 
@@ -28,8 +31,8 @@ const regionLabels =
 const regionPolygons =
   require('@/assets/GeoJSON/Physical/50m-physical-regions_labels.json') as FeatureCollection;
 
-function selectedRegionFilter(regionId: string): FilterSpecification {
-  return ['==', ['to-string', ['get', 'NE_ID']], regionId];
+function selectedRegionFilter(geometryId: string): FilterSpecification {
+  return ['==', ['to-string', ['get', 'NE_ID']], geometryId];
 }
 
 /** Scale-rank filter for geographic region labels. */
@@ -45,17 +48,17 @@ export function geoRegionScaleRankFilter(
 
 function regionFromPress(
   event: NativeSyntheticEvent<PressEventWithFeatures>,
-): { id: string; name: string } | null {
+): RegionLabelPress | null {
   const feature = event.nativeEvent.features?.[0];
   const name = feature?.properties?.name;
-  const rawId = feature?.properties?.ne_id ?? feature?.id;
+  const geometryId = feature?.properties?.ne_id ?? feature?.id;
 
-  if (typeof name !== 'string' || !name.trim()) {
+  if (typeof name !== 'string' || !name.trim() || geometryId == null) {
     return null;
   }
 
   return {
-    id: rawId == null ? name : String(rawId),
+    geometryId: String(geometryId),
     name,
   };
 }
@@ -75,7 +78,7 @@ export const geoRegionFeatures: MapFeature = {
           <Layer
             id={ATLAS_LAYER_IDS.regionOutlineFill}
             type="fill"
-            filter={selectedRegionFilter(selectedRegion.id)}
+            filter={selectedRegionFilter(selectedRegion.geometryId)}
             paint={{
               'fill-color': REGION_OUTLINE_FILL,
               'fill-opacity': 0.18,
@@ -84,7 +87,7 @@ export const geoRegionFeatures: MapFeature = {
           <Layer
             id={ATLAS_LAYER_IDS.regionOutline}
             type="line"
-            filter={selectedRegionFilter(selectedRegion.id)}
+            filter={selectedRegionFilter(selectedRegion.geometryId)}
             layout={{
               'line-cap': 'round',
               'line-join': 'round',

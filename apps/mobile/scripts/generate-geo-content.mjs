@@ -1,83 +1,27 @@
-import fs from 'node:fs';
+/**
+ * Rebuilds location content without erasing authored descriptions.
+ *
+ * Run from apps/mobile:
+ *   node scripts/generate-geo-content.mjs
+ */
+
+import { spawnSync } from 'node:child_process';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-// Run from apps/mobile: node scripts/generate-geo-content.mjs
+const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
 
-const regionCandidates = JSON.parse(
-  fs.readFileSync(
-    path.resolve('assets/GeoJSON/Physical/region-label-candidates.json'),
-    'utf8'
-  )
-);
+function run(scriptName) {
+  const result = spawnSync(
+    process.execPath,
+    [path.join(scriptsDir, scriptName)],
+    { stdio: 'inherit' },
+  );
 
-const physicalPoints = JSON.parse(
-  fs.readFileSync(
-    path.resolve(
-      'assets/GeoJSON/Physical/50m-physical-points_labels.json'
-    ),
-    'utf8'
-  )
-);
-
-/** @type {Record<string, { name: string; description: string; photo: null }>} */
-const regionCatalog = {};
-
-for (const region of regionCandidates) {
-  const id = region.id;
-  const name = region.name;
-
-  if (id == null || typeof name !== 'string' || !name.trim()) {
-    continue;
+  if (result.status !== 0) {
+    process.exit(result.status ?? 1);
   }
-
-  regionCatalog[String(id)] = {
-    name: name.trim(),
-    description: '',
-    photo: null,
-  };
 }
 
-/** @type {Record<string, { name: string; description: string; photo: null }>} */
-const pointCatalog = {};
-
-for (const feature of physicalPoints.features ?? []) {
-  const name = feature.properties?.name;
-
-  if (typeof name !== 'string' || !name.trim()) {
-    continue;
-  }
-
-  const key = name.trim();
-
-  if (pointCatalog[key]) {
-    continue;
-  }
-
-  pointCatalog[key] = {
-    name: key,
-    description: '',
-    photo: null,
-  };
-}
-
-const regionOut = path.resolve('assets/content/region-content.json');
-const pointOut = path.resolve('assets/content/point-content.json');
-
-fs.writeFileSync(
-  regionOut,
-  `${JSON.stringify(regionCatalog, null, 2)}\n`,
-  'utf8'
-);
-
-fs.writeFileSync(
-  pointOut,
-  `${JSON.stringify(pointCatalog, null, 2)}\n`,
-  'utf8'
-);
-
-console.log(
-  `Wrote ${Object.keys(regionCatalog).length} regions -> ${regionOut}`
-);
-console.log(
-  `Wrote ${Object.keys(pointCatalog).length} points -> ${pointOut}`
-);
+run('import-locations.mjs');
+run('build-content-db.mjs');

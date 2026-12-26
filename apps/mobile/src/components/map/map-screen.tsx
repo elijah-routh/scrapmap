@@ -1,22 +1,50 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useSQLiteContext } from 'expo-sqlite';
 
 import { WorldMap } from '../world-map';
 import { MapBottomPanel } from './map-bottom-panel';
 import { MapFilterBar } from './map-filter-bar';
-import type { SelectedRegion } from '@/components/map/features/map-feature';
+import type {
+  RegionLabelPress,
+  SelectedRegion,
+} from '@/components/map/features/map-feature';
 import type { LandColorMode } from '@/constants/atlas-layers';
+import { getLocationBySource } from '@/content/location-database';
+import { NATURAL_EARTH_SOURCE } from '@/content/location-content';
 
 export function MapScreen() {
+  const db = useSQLiteContext();
   const [landColorMode, setLandColorMode] = useState<LandColorMode>('biomes');
   const [selection, setSelection] = useState<SelectedRegion | null>(null);
+
+  const handleSelectRegion = useCallback(
+    (press: RegionLabelPress) => {
+      getLocationBySource(db, NATURAL_EARTH_SOURCE, press.geometryId)
+        .then((location) => {
+          if (!location) {
+            return;
+          }
+
+          setSelection({
+            locationId: location.id,
+            geometryId: press.geometryId,
+            name: location.name || press.name,
+          });
+        })
+        .catch(() => {
+          setSelection(null);
+        });
+    },
+    [db],
+  );
 
   return (
     <View style={styles.container}>
       <WorldMap
         landColorMode={landColorMode}
         selectedRegion={selection}
-        onSelectRegion={setSelection}
+        onSelectRegion={handleSelectRegion}
       />
 
       <View style={styles.topContainer}>

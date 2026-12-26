@@ -2,9 +2,16 @@ import type { ReactNode } from 'react';
 
 import type { LandColorMode } from '@/constants/atlas-layers';
 
-/** A geographic region chosen from a map label. */
+/** A map label press, identified by the source geometry ID. */
+export type RegionLabelPress = {
+  geometryId: string;
+  name: string;
+};
+
+/** A geographic region chosen in the UI, identified by ScrapMap content ID. */
 export type SelectedRegion = {
-  id: string;
+  locationId: string;
+  geometryId: string;
   name: string;
 };
 
@@ -12,7 +19,7 @@ export type SelectedRegion = {
 export type MapFeatureContext = {
   landColorMode: LandColorMode;
   selectedRegion?: SelectedRegion | null;
-  onSelectRegion?: (region: SelectedRegion) => void;
+  onSelectRegion?: (region: RegionLabelPress) => void;
 };
 
 /**

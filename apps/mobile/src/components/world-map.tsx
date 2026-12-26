@@ -2,7 +2,10 @@ import { Camera, Map } from '@maplibre/maplibre-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { DetailedAtlas } from '@/components/map/layers/detailed-atlas';
-import type { SelectedRegion } from '@/components/map/features/map-feature';
+import type {
+  RegionLabelPress,
+  SelectedRegion,
+} from '@/components/map/features/map-feature';
 import type { LandColorMode } from '@/constants/atlas-layers';
 import {
   OFFLINE_MAP_STYLE,
@@ -14,7 +17,7 @@ import {
 type WorldMapProps = {
   landColorMode: LandColorMode;
   selectedRegion?: SelectedRegion | null;
-  onSelectRegion?: (region: SelectedRegion) => void;
+  onSelectRegion?: (region: RegionLabelPress) => void;
 };
 
 export function WorldMap({
