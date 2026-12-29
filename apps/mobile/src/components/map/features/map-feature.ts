@@ -8,6 +8,7 @@ export type AdminLabelLevel =
   | 'region'
   | 'lake'
   | 'river'
+  | 'ecoregion'
   | 'wonder';
 
 /** A map label press, identified by the source geometry ID. */
@@ -15,6 +16,8 @@ export type RegionLabelPress = {
   geometryId: string;
   name: string;
   adminLevel: AdminLabelLevel;
+  /** Atlas vector-tile property matched by {@link geometryId} (ecoregion highlight). */
+  vectorMatchProperty?: string;
 };
 
 /** A geographic region chosen in the UI, identified by ScrapMap content ID. */
@@ -23,6 +26,7 @@ export type SelectedRegion = {
   geometryId: string;
   name: string;
   adminLevel: AdminLabelLevel;
+  vectorMatchProperty?: string;
 };
 
 /** Shared inputs every map feature can read while drawing. */

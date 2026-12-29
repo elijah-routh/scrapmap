@@ -15,6 +15,8 @@ export const ATLAS_LAYER_IDS = {
   land: 'atlas-land',
   countryFill: 'atlas-country-fill',
   ecoregions: 'atlas-ecoregions',
+  ecoregionOutlineFill: 'atlas-ecoregion-outline-fill',
+  ecoregionOutline: 'atlas-ecoregion-outline',
   hillshade: 'atlas-hillshade',
   lakes: 'atlas-lakes',
   rivers: 'atlas-rivers',

@@ -28,6 +28,17 @@ export function MapScreen() {
 
   const handleSelectRegion = useCallback(
     (press: RegionLabelPress) => {
+      if (press.adminLevel === 'ecoregion') {
+        setSelection({
+          locationId: press.geometryId,
+          geometryId: press.geometryId,
+          name: press.name,
+          adminLevel: press.adminLevel,
+          vectorMatchProperty: press.vectorMatchProperty,
+        });
+        return;
+      }
+
       const source =
         press.adminLevel === 'wonder'
           ? WONDER_SOURCE

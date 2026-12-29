@@ -1,6 +1,8 @@
 import { Layer, VectorSource } from '@maplibre/maplibre-react-native';
 
+import { ecoregionPressFromFillEvent } from '@/components/map/features/ecoregion-map-press';
 import type { MapFeature } from '@/components/map/features/map-feature';
+import { allowsBasemapPolygonSelection } from '@/components/map/map-basemap-selection';
 import {
   ATLAS_LAYER_IDS,
   ATLAS_SOURCE_ID,
@@ -19,10 +21,12 @@ import {
 export const atlasBasemapFeature: MapFeature = {
   id: 'atlas-basemap',
   order: 0,
-  render: ({ mapView }) => {
+  render: ({ mapView, onSelectRegion }) => {
     const { landFill } = mapView;
     const showThematicFill =
       landFill === 'biomes' || landFill === 'ecoregions';
+    const ecoregionPressable =
+      landFill === 'ecoregions' && allowsBasemapPolygonSelection(mapView);
 
     return (
     <VectorSource
@@ -30,6 +34,22 @@ export const atlasBasemapFeature: MapFeature = {
       url={ATLAS_PMTILES_URL}
       minzoom={0}
       maxzoom={ATLAS_SOURCE_MAX_ZOOM}
+      hitbox={
+        ecoregionPressable ? { top: 12, right: 12, bottom: 12, left: 12 } : undefined
+      }
+      onPress={
+        ecoregionPressable
+          ? (event) => {
+              const region = ecoregionPressFromFillEvent(event);
+              if (!region) {
+                return;
+              }
+
+              event.stopPropagation();
+              onSelectRegion?.(region);
+            }
+          : undefined
+      }
     >
       <Layer
         id={ATLAS_LAYER_IDS.ocean}

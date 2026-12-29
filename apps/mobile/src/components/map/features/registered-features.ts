@@ -1,6 +1,8 @@
 import { atlasBasemapFeature } from '@/components/map/features/atlas-basemap';
 import { bathymetryFeatures } from '@/components/map/features/bathymetry-features';
 import { countryBasemapFeatures } from '@/components/map/features/country-basemap-features';
+import { countrySelectionHighlightFeature } from '@/components/map/features/country-selection-highlight';
+import { ecoregionSelectionHighlightFeature } from '@/components/map/features/ecoregion-selection-highlight';
 import { culturalCountryFeatures } from '@/components/map/features/cultural-country-features';
 import { culturalSubunitFeatures } from '@/components/map/features/cultural-subunit-features';
 import { geoRegionFeatures } from '@/components/map/features/geo-region-features';
@@ -18,6 +20,8 @@ export const REGISTERED_MAP_FEATURES: readonly MapFeature[] = [
   hillshadeFeatures,
   waterFeatures,
   culturalCountryFeatures,
+  countrySelectionHighlightFeature,
+  ecoregionSelectionHighlightFeature,
   culturalSubunitFeatures,
   wonderFeatures,
   geoRegionFeatures,

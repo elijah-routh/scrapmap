@@ -4,7 +4,10 @@ import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
 import { useSQLiteContext } from 'expo-sqlite';
 
 import { FavoriteHeartButton } from '@/components/account/favorite-heart-button';
-import type { SelectedRegion } from '@/components/map/features/map-feature';
+import type {
+  AdminLabelLevel,
+  SelectedRegion,
+} from '@/components/map/features/map-feature';
 import { favoritePlaceIdFromSelection } from '@/content/browse-categories';
 import { getLocationById } from '@/content/location-database';
 import type { LocationContent } from '@/content/location-content';
@@ -35,7 +38,8 @@ export function MapBottomPanel({
   useEffect(() => {
     let cancelled = false;
 
-    if (!selection) {
+    if (!selection || selection.adminLevel === 'ecoregion') {
+      setLoadedContent(null);
       return;
     }
 
@@ -77,15 +81,19 @@ export function MapBottomPanel({
         <BottomSheetView style={styles.content}>
           {selection ? (
             <>
-              <Text style={styles.category}>GEOGRAPHICAL REGION</Text>
+              <Text style={styles.category}>
+                {mapSelectionCategory(selection.adminLevel)}
+              </Text>
               <View style={styles.titleRow}>
                 <Text style={styles.title}>
                   {content?.name ?? selection.name}
                 </Text>
-                <FavoriteHeartButton
-                  placeId={favoritePlaceIdFromSelection(selection)}
-                  size={26}
-                />
+                {selection.adminLevel !== 'ecoregion' ? (
+                  <FavoriteHeartButton
+                    placeId={favoritePlaceIdFromSelection(selection)}
+                    size={26}
+                  />
+                ) : null}
               </View>
               {content?.description ? (
                 <Text style={styles.description}>{content.description}</Text>
@@ -98,7 +106,8 @@ export function MapBottomPanel({
             <>
               <Text style={styles.title}>Explore the World</Text>
               <Text style={styles.description}>
-                Tap a region label to see its name.
+                Turn on labels or a Countries / Ecoregions basemap, then tap a
+                place to see its name.
               </Text>
             </>
           )}
@@ -119,6 +128,20 @@ export function MapBottomPanel({
       ) : null}
     </>
   );
+}
+
+function mapSelectionCategory(adminLevel: AdminLabelLevel): string {
+  switch (adminLevel) {
+    case 'ecoregion':
+      return 'ECOREGION';
+    case 'country':
+    case 'subunit':
+      return 'COUNTRY';
+    case 'wonder':
+      return 'WONDER';
+    default:
+      return 'GEOGRAPHICAL REGION';
+  }
 }
 
 /** Brings the sheet back after it has been dragged closed. */
