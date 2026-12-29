@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import AppTabs from '@/components/app-tabs';
+import { FavoritesProvider } from '@/contexts/favorites-context';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -25,8 +26,10 @@ export default function TabLayout() {
             }}
             useSuspense
           >
-            <AnimatedSplashOverlay />
-            <AppTabs />
+            <FavoritesProvider>
+              <AnimatedSplashOverlay />
+              <AppTabs />
+            </FavoritesProvider>
           </SQLiteProvider>
         </Suspense>
       </ThemeProvider>

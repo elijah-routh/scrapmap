@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -12,47 +12,56 @@ import {
   GEOGRAPHY_LOCATION_KINDS,
   type BrowseCategoryId,
 } from '@/content/browse-categories';
+import { countFavorites } from '@/content/favorites-database';
 import { countPublishedLocations } from '@/content/location-database';
 import { subunitBrowseCount } from '@/content/subunit-browse';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useFavorites } from '@/contexts/favorites-context';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function AccountScreen() {
   const safeAreaInsets = useSafeAreaInsets();
   const theme = useTheme();
   const db = useSQLiteContext();
+  const { refreshFavorites } = useFavorites();
   const [counts, setCounts] = useState<Partial<Record<BrowseCategoryId, number>>>(
     {},
   );
 
-  useEffect(() => {
-    let cancelled = false;
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false;
 
-    async function loadCounts() {
-      const [all, geography, wonders] = await Promise.all([
-        countPublishedLocations(db),
-        countPublishedLocations(db, GEOGRAPHY_LOCATION_KINDS),
-        countPublishedLocations(db, ['wonder']),
-      ]);
+      async function loadCounts() {
+        await refreshFavorites();
 
-      if (cancelled) {
-        return;
+        const [favorites, all, geography, wonders] = await Promise.all([
+          countFavorites(),
+          countPublishedLocations(db),
+          countPublishedLocations(db, GEOGRAPHY_LOCATION_KINDS),
+          countPublishedLocations(db, ['wonder']),
+        ]);
+
+        if (cancelled) {
+          return;
+        }
+
+        setCounts({
+          favorites,
+          all,
+          geography,
+          wonders,
+          countries: subunitBrowseCount(),
+        });
       }
 
-      setCounts({
-        all,
-        geography,
-        wonders,
-        countries: subunitBrowseCount(),
-      });
-    }
+      void loadCounts();
 
-    void loadCounts();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [db]);
+      return () => {
+        cancelled = true;
+      };
+    }, [db, refreshFavorites]),
+  );
 
   return (
     <ScrollView

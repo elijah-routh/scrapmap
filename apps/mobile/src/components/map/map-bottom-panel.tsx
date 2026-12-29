@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
 import { useSQLiteContext } from 'expo-sqlite';
 
+import { FavoriteHeartButton } from '@/components/account/favorite-heart-button';
 import type { SelectedRegion } from '@/components/map/features/map-feature';
+import { favoritePlaceIdFromSelection } from '@/content/browse-categories';
 import { getLocationById } from '@/content/location-database';
 import type { LocationContent } from '@/content/location-content';
 
@@ -76,7 +78,15 @@ export function MapBottomPanel({
           {selection ? (
             <>
               <Text style={styles.category}>GEOGRAPHICAL REGION</Text>
-              <Text style={styles.title}>{content?.name ?? selection.name}</Text>
+              <View style={styles.titleRow}>
+                <Text style={styles.title}>
+                  {content?.name ?? selection.name}
+                </Text>
+                <FavoriteHeartButton
+                  placeId={favoritePlaceIdFromSelection(selection)}
+                  size={26}
+                />
+              </View>
               {content?.description ? (
                 <Text style={styles.description}>{content.description}</Text>
               ) : null}
@@ -160,7 +170,13 @@ const styles = StyleSheet.create({
     letterSpacing: 1.5,
     marginBottom: 8,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+  },
   title: {
+    flex: 1,
     fontSize: 22,
     fontWeight: '700',
     color: '#26352A',

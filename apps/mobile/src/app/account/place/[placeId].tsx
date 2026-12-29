@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FavoriteHeartButton } from '@/components/account/favorite-heart-button';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import {
@@ -74,7 +75,13 @@ export default function AccountPlaceScreen() {
         paddingHorizontal: Spacing.four,
       }}
     >
-      <Stack.Screen options={{ title }} />
+      <Stack.Screen
+        options={{
+          title,
+          headerRight: () =>
+            placeId ? <FavoriteHeartButton placeId={placeId} /> : null,
+        }}
+      />
 
       <ThemedView style={styles.container}>
         {loading ? (

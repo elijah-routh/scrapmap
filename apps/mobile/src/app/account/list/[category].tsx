@@ -1,6 +1,6 @@
-import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -18,8 +18,10 @@ import {
   type LocationListItem,
 } from '@/content/location-database';
 import { locationKindLabel } from '@/content/location-kind-labels';
+import { listFavoriteBrowseRows } from '@/content/favorites-browse';
 import { listSubunitsForBrowse, type SubunitBrowseItem } from '@/content/subunit-browse';
 import { BottomTabInset, Spacing } from '@/constants/theme';
+import { useFavorites } from '@/contexts/favorites-context';
 import { useTheme } from '@/hooks/use-theme';
 
 type ListRow =
@@ -39,16 +41,38 @@ export default function AccountBrowseListScreen() {
   const db = useSQLiteContext();
   const theme = useTheme();
   const safeAreaInsets = useSafeAreaInsets();
+  const { favoriteIds, refreshFavorites } = useFavorites();
   const [rows, setRows] = useState<ListRow[]>([]);
   const [loading, setLoading] = useState(true);
 
   const title = browseCategoryTitle(categoryId);
 
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
+  const emptyMessage =
+    categoryId === 'favorites'
+      ? 'No favorites yet. Tap the heart on a place to save it here.'
+      : 'No published places yet.';
 
-    async function load() {
+  useFocusEffect(
+    useCallback(() => {
+      void refreshFavorites();
+    }, [refreshFavorites]),
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false;
+      setLoading(true);
+
+      async function load() {
+        if (categoryId === 'favorites') {
+          const favorites = await listFavoriteBrowseRows(db);
+          if (!cancelled) {
+            setRows(favorites);
+            setLoading(false);
+          }
+          return;
+        }
+
       if (categoryId === 'countries') {
         const subunits = listSubunitsForBrowse().map((item) => ({
           type: 'subunit' as const,
@@ -81,14 +105,15 @@ export default function AccountBrowseListScreen() {
         })),
       );
       setLoading(false);
-    }
+      }
 
-    void load();
+      void load();
 
-    return () => {
-      cancelled = true;
-    };
-  }, [categoryId, db]);
+      return () => {
+        cancelled = true;
+      };
+    }, [categoryId, db, favoriteIds]),
+  );
 
   const listPadding = useMemo(
     () => ({
@@ -107,7 +132,9 @@ export default function AccountBrowseListScreen() {
         </View>
       ) : rows.length === 0 ? (
         <View style={styles.loading}>
-          <ThemedText themeColor="textSecondary">No published places yet.</ThemedText>
+          <ThemedText themeColor="textSecondary" style={styles.emptyText}>
+            {emptyMessage}
+          </ThemedText>
         </View>
       ) : (
         <FlatList
@@ -123,6 +150,7 @@ export default function AccountBrowseListScreen() {
                 <BrowseListRow
                   title={row.item.name}
                   subtitle="Country / territory"
+                  placeId={row.item.placeId}
                   onPress={() => {
                     router.push({
                       pathname: '/account/place/[placeId]',
@@ -141,6 +169,7 @@ export default function AccountBrowseListScreen() {
               <BrowseListRow
                 title={row.item.name}
                 subtitle={subtitle}
+                placeId={row.item.id}
                 onPress={() => {
                   router.push({
                     pathname: '/account/place/[placeId]',
@@ -165,5 +194,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: Spacing.four,
+  },
+  emptyText: {
+    textAlign: 'center',
+    maxWidth: 280,
   },
 });
