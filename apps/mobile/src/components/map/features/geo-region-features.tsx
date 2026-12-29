@@ -12,7 +12,7 @@ import type {
   MapFeature,
   RegionLabelPress,
 } from '@/components/map/features/map-feature';
-import { ATLAS_LAYER_IDS, isCountriesFilter } from '@/constants/atlas-layers';
+import { ATLAS_LAYER_IDS } from '@/constants/atlas-layers';
 import { MAP_LABEL_FONTS } from '@/constants/map';
 
 /**
@@ -68,8 +68,8 @@ function regionFromPress(
 export const geoRegionFeatures: MapFeature = {
   id: 'geo-regions',
   order: 20,
-  render: ({ mapFilterMode, onSelectRegion, selectedRegion }) => {
-    const showRegionLabels = !isCountriesFilter(mapFilterMode);
+  render: ({ mapView, onSelectRegion, selectedRegion }) => {
+    const showRegionLabels = mapView.activeLabel === 'geography';
 
     return (
     <>

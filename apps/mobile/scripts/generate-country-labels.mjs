@@ -44,12 +44,18 @@ for (const feature of countries.features ?? []) {
     typeof scalerank === 'number' && Number.isFinite(scalerank) ? scalerank : 6;
 
   if (neId != null) {
+    const mapcolor = properties.MAPCOLOR13 ?? properties.MAPCOLOR9 ?? 9;
+
     borderFeatures.push({
       type: 'Feature',
       properties: {
         ne_id: neId,
         scalerank: normalizedScalerank,
         adm0_a3: properties.ADM0_A3,
+        mapcolor:
+          typeof mapcolor === 'number' && Number.isFinite(mapcolor)
+            ? mapcolor
+            : 9,
       },
       geometry,
     });

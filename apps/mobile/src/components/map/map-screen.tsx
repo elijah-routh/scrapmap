@@ -4,24 +4,36 @@ import { useSQLiteContext } from 'expo-sqlite';
 
 import { WorldMap } from '../world-map';
 import { MapBottomPanel } from './map-bottom-panel';
-import { MapFilterBar } from './map-filter-bar';
+import { MapLayersButton } from './map-layers-button';
 import type {
   RegionLabelPress,
   SelectedRegion,
 } from '@/components/map/features/map-feature';
-import type { MapFilterMode } from '@/constants/atlas-layers';
+import {
+  DEFAULT_MAP_VIEW_SETTINGS,
+  type MapViewSettings,
+} from '@/components/map/map-layer-settings';
 import { getLocationBySource } from '@/content/location-database';
-import { NATURAL_EARTH_SOURCE } from '@/content/location-content';
+import {
+  NATURAL_EARTH_SOURCE,
+  WONDER_SOURCE,
+} from '@/content/location-content';
 
 export function MapScreen() {
   const db = useSQLiteContext();
-  const [mapFilterMode, setMapFilterMode] =
-    useState<MapFilterMode>('biomes');
+  const [mapView, setMapView] = useState<MapViewSettings>(
+    DEFAULT_MAP_VIEW_SETTINGS,
+  );
   const [selection, setSelection] = useState<SelectedRegion | null>(null);
 
   const handleSelectRegion = useCallback(
     (press: RegionLabelPress) => {
-      getLocationBySource(db, NATURAL_EARTH_SOURCE, press.geometryId)
+      const source =
+        press.adminLevel === 'wonder'
+          ? WONDER_SOURCE
+          : NATURAL_EARTH_SOURCE;
+
+      getLocationBySource(db, source, press.geometryId)
         .then((location) => {
           setSelection({
             locationId: location?.id ?? press.geometryId,
@@ -45,16 +57,13 @@ export function MapScreen() {
   return (
     <View style={styles.container}>
       <WorldMap
-        mapFilterMode={mapFilterMode}
+        mapView={mapView}
         selectedRegion={selection}
         onSelectRegion={handleSelectRegion}
       />
 
       <View style={styles.topContainer}>
-        <MapFilterBar
-          mapFilterMode={mapFilterMode}
-          onSelectMapFilterMode={setMapFilterMode}
-        />
+        <MapLayersButton mapView={mapView} onChangeMapView={setMapView} />
       </View>
 
       <MapBottomPanel

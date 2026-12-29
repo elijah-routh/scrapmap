@@ -5,7 +5,6 @@ import {
   ATLAS_LAYER_IDS,
   ATLAS_SOURCE_ID,
   ATLAS_SOURCE_LAYERS,
-  landColorModeFromFilter,
 } from '@/constants/atlas-layers';
 import {
   BIOME_FILL_COLOR,
@@ -20,8 +19,10 @@ import {
 export const atlasBasemapFeature: MapFeature = {
   id: 'atlas-basemap',
   order: 0,
-  render: ({ mapFilterMode }) => {
-    const landColorMode = landColorModeFromFilter(mapFilterMode);
+  render: ({ mapView }) => {
+    const { landFill } = mapView;
+    const showThematicFill =
+      landFill === 'biomes' || landFill === 'ecoregions';
 
     return (
     <VectorSource
@@ -53,11 +54,11 @@ export const atlasBasemapFeature: MapFeature = {
         type="fill"
         source-layer={ATLAS_SOURCE_LAYERS.ecoregions}
         layout={{
-          visibility: landColorMode === 'land' ? 'none' : 'visible',
+          visibility: showThematicFill ? 'visible' : 'none',
         }}
         paint={{
           'fill-color':
-            landColorMode === 'biomes'
+            landFill === 'biomes'
               ? BIOME_FILL_COLOR
               : ECOREGION_FILL_COLOR,
           'fill-opacity': 0.92,

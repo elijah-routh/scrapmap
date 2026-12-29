@@ -13,6 +13,7 @@ export const ATLAS_LAYER_IDS = {
   ocean: 'atlas-ocean',
   bathymetry: 'atlas-bathymetry',
   land: 'atlas-land',
+  countryFill: 'atlas-country-fill',
   ecoregions: 'atlas-ecoregions',
   hillshade: 'atlas-hillshade',
   lakes: 'atlas-lakes',
@@ -27,22 +28,9 @@ export const ATLAS_LAYER_IDS = {
   subunitOutlineFill: 'atlas-subunit-outline-fill',
   subunitOutline: 'atlas-subunit-outline',
   subunitLabels: 'atlas-subunit-labels',
+  wonderLabels: 'atlas-wonder-labels',
 } as const;
 
 /** Country names fade out above this zoom; subunit names start appearing at this zoom. */
 export const COUNTRY_SUBUNIT_LABEL_ZOOM_SPLIT = 4;
 
-export type LandColorMode = 'biomes' | 'ecoregions' | 'land';
-
-/** Top-level map filter chips in the filter bar. */
-export type MapFilterMode = LandColorMode | 'countries';
-
-export function landColorModeFromFilter(
-  filter: MapFilterMode,
-): LandColorMode {
-  return filter === 'countries' ? 'land' : filter;
-}
-
-export function isCountriesFilter(filter: MapFilterMode): boolean {
-  return filter === 'countries';
-}

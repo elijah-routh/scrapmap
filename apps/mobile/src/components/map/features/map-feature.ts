@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 
-import type { MapFilterMode } from '@/constants/atlas-layers';
+import type { MapViewSettings } from '@/components/map/map-layer-settings';
 
-export type AdminLabelLevel = 'country' | 'subunit' | 'region';
+export type AdminLabelLevel = 'country' | 'subunit' | 'region' | 'wonder';
 
 /** A map label press, identified by the source geometry ID. */
 export type RegionLabelPress = {
@@ -21,7 +21,7 @@ export type SelectedRegion = {
 
 /** Shared inputs every map feature can read while drawing. */
 export type MapFeatureContext = {
-  mapFilterMode: MapFilterMode;
+  mapView: MapViewSettings;
   selectedRegion?: SelectedRegion | null;
   onSelectRegion?: (region: RegionLabelPress) => void;
 };

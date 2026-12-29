@@ -3,23 +3,23 @@ import type {
   RegionLabelPress,
   SelectedRegion,
 } from '@/components/map/features/map-feature';
-import type { MapFilterMode } from '@/constants/atlas-layers';
+import type { MapViewSettings } from '@/components/map/map-layer-settings';
 
 type DetailedAtlasProps = {
-  mapFilterMode: MapFilterMode;
+  mapView: MapViewSettings;
   selectedRegion?: SelectedRegion | null;
   onSelectRegion?: (region: RegionLabelPress) => void;
 };
 
 /** Draws the registered atlas and overlay features. */
 export function DetailedAtlas({
-  mapFilterMode,
+  mapView,
   selectedRegion,
   onSelectRegion,
 }: DetailedAtlasProps) {
   return (
     <MapFeatureManager
-      context={{ mapFilterMode, selectedRegion, onSelectRegion }}
+      context={{ mapView, selectedRegion, onSelectRegion }}
     />
   );
 }

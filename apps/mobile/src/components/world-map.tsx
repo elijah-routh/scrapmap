@@ -6,7 +6,7 @@ import type {
   RegionLabelPress,
   SelectedRegion,
 } from '@/components/map/features/map-feature';
-import type { MapFilterMode } from '@/constants/atlas-layers';
+import type { MapViewSettings } from '@/components/map/map-layer-settings';
 import {
   OFFLINE_MAP_STYLE,
   WORLD_MAX_ZOOM,
@@ -15,13 +15,13 @@ import {
 } from '@/constants/map';
 
 type WorldMapProps = {
-  mapFilterMode: MapFilterMode;
+  mapView: MapViewSettings;
   selectedRegion?: SelectedRegion | null;
   onSelectRegion?: (region: RegionLabelPress) => void;
 };
 
 export function WorldMap({
-  mapFilterMode,
+  mapView,
   selectedRegion,
   onSelectRegion,
 }: WorldMapProps) {
@@ -38,7 +38,7 @@ export function WorldMap({
           maxZoom={WORLD_MAX_ZOOM}
         />
         <DetailedAtlas
-          mapFilterMode={mapFilterMode}
+          mapView={mapView}
           selectedRegion={selectedRegion}
           onSelectRegion={onSelectRegion}
         />

@@ -31,10 +31,6 @@ export function MapBottomPanel({
       : null;
 
   useEffect(() => {
-    bottomSheetRef.current?.snapToIndex(selection ? 1 : 0);
-  }, [selection]);
-
-  useEffect(() => {
     let cancelled = false;
 
     if (!selection) {
@@ -102,7 +98,7 @@ export function MapBottomPanel({
         <ShowPanelButton
           onPress={() => {
             setClosed(false);
-            bottomSheetRef.current?.snapToIndex(selection ? 1 : 0);
+            bottomSheetRef.current?.snapToIndex(0);
           }}
         />
       ) : null}

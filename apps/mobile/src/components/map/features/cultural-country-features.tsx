@@ -16,7 +16,6 @@ import type {
 import {
   ATLAS_LAYER_IDS,
   COUNTRY_SUBUNIT_LABEL_ZOOM_SPLIT,
-  isCountriesFilter,
 } from '@/constants/atlas-layers';
 import { MAP_LABEL_FONTS } from '@/constants/map';
 
@@ -57,8 +56,8 @@ function labelPressFromEvent(
 export const culturalCountryFeatures: MapFeature = {
   id: 'cultural-countries',
   order: 17,
-  render: ({ mapFilterMode, onSelectRegion, selectedRegion }) => {
-    if (!isCountriesFilter(mapFilterMode)) {
+  render: ({ mapView, onSelectRegion, selectedRegion }) => {
+    if (mapView.activeLabel !== 'countries') {
       return null;
     }
 
