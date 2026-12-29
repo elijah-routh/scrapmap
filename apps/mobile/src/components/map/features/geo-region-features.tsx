@@ -67,9 +67,9 @@ function regionFromPress(
 export const geoRegionFeatures: MapFeature = {
   id: 'geo-regions',
   order: 20,
-  render: ({ onSelectRegion, selectedRegion }) => (
+  render: ({ onSelectRegion, selectedRegion, showCountries }) => (
     <>
-      {selectedRegion ? (
+      {selectedRegion && !showCountries ? (
         <GeoJSONSource
           id="geo-region-outlines-source"
           data={regionPolygons}
@@ -101,46 +101,48 @@ export const geoRegionFeatures: MapFeature = {
         </GeoJSONSource>
       ) : null}
 
-      <GeoJSONSource
-        id="geo-regions-source"
-        data={regionLabels}
-        hitbox={{ top: 16, right: 16, bottom: 16, left: 16 }}
-        onPress={(event) => {
-          const region = regionFromPress(event);
-          if (!region) {
-            return;
-          }
+      {showCountries ? null : (
+        <GeoJSONSource
+          id="geo-regions-source"
+          data={regionLabels}
+          hitbox={{ top: 16, right: 16, bottom: 16, left: 16 }}
+          onPress={(event) => {
+            const region = regionFromPress(event);
+            if (!region) {
+              return;
+            }
 
-          event.stopPropagation();
-          onSelectRegion?.(region);
-        }}
-      >
-        <Layer
-          id={ATLAS_LAYER_IDS.regionLabels}
-          type="symbol"
-          filter={geoRegionScaleRankFilter()}
-          layout={{
-            'text-field': ['get', 'name'],
-            'text-font': MAP_LABEL_FONTS,
-            'text-size': [
-              'match',
-              ['to-number', ['get', 'scalerank']],
-              0,
-              14,
-              12,
-            ],
-            'text-transform': 'uppercase',
-            'text-allow-overlap': false,
-            'text-padding': 4,
-            'symbol-sort-key': ['to-number', ['get', 'scalerank']],
+            event.stopPropagation();
+            onSelectRegion?.(region);
           }}
-          paint={{
-            'text-color': REGION_LABEL,
-            'text-halo-color': REGION_LABEL_HALO,
-            'text-halo-width': 1.25,
-          }}
-        />
-      </GeoJSONSource>
+        >
+          <Layer
+            id={ATLAS_LAYER_IDS.regionLabels}
+            type="symbol"
+            filter={geoRegionScaleRankFilter()}
+            layout={{
+              'text-field': ['get', 'name'],
+              'text-font': MAP_LABEL_FONTS,
+              'text-size': [
+                'match',
+                ['to-number', ['get', 'scalerank']],
+                0,
+                14,
+                12,
+              ],
+              'text-transform': 'uppercase',
+              'text-allow-overlap': false,
+              'text-padding': 4,
+              'symbol-sort-key': ['to-number', ['get', 'scalerank']],
+            }}
+            paint={{
+              'text-color': REGION_LABEL,
+              'text-halo-color': REGION_LABEL_HALO,
+              'text-halo-width': 1.25,
+            }}
+          />
+        </GeoJSONSource>
+      )}
     </>
   ),
 };

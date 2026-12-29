@@ -10,12 +10,16 @@ const LAND_COLOR_MODES: { id: LandColorMode; label: string }[] = [
 
 type MapFilterBarProps = {
   landColorMode: LandColorMode;
+  showCountries: boolean;
   onSelectLandColorMode: (mode: LandColorMode) => void;
+  onToggleCountries: () => void;
 };
 
 export function MapFilterBar({
   landColorMode,
+  showCountries,
   onSelectLandColorMode,
+  onToggleCountries,
 }: MapFilterBarProps) {
   return (
     <ScrollView
@@ -42,6 +46,16 @@ export function MapFilterBar({
           </Text>
         </Pressable>
       ))}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ selected: showCountries }}
+        onPress={onToggleCountries}
+        style={[styles.filter, showCountries && styles.selected]}
+      >
+        <Text style={[styles.text, showCountries && styles.selectedText]}>
+          Countries
+        </Text>
+      </Pressable>
     </ScrollView>
   );
 }

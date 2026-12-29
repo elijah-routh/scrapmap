@@ -18,6 +18,7 @@ export type SelectedRegion = {
 /** Shared inputs every map feature can read while drawing. */
 export type MapFeatureContext = {
   landColorMode: LandColorMode;
+  showCountries?: boolean;
   selectedRegion?: SelectedRegion | null;
   onSelectRegion?: (region: RegionLabelPress) => void;
 };

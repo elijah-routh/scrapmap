@@ -1,5 +1,6 @@
 import { atlasBasemapFeature } from '@/components/map/features/atlas-basemap';
 import { bathymetryFeatures } from '@/components/map/features/bathymetry-features';
+import { countryFeatures } from '@/components/map/features/country-features';
 import { geoRegionFeatures } from '@/components/map/features/geo-region-features';
 import { hillshadeFeatures } from '@/components/map/features/hillshade-features';
 import type { MapFeature } from '@/components/map/features/map-feature';
@@ -12,4 +13,5 @@ export const REGISTERED_MAP_FEATURES: readonly MapFeature[] = [
   hillshadeFeatures,
   waterFeatures,
   geoRegionFeatures,
+  countryFeatures,
 ];

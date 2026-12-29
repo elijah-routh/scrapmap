@@ -16,6 +16,7 @@ import { NATURAL_EARTH_SOURCE } from '@/content/location-content';
 export function MapScreen() {
   const db = useSQLiteContext();
   const [landColorMode, setLandColorMode] = useState<LandColorMode>('biomes');
+  const [showCountries, setShowCountries] = useState(false);
   const [selection, setSelection] = useState<SelectedRegion | null>(null);
 
   const handleSelectRegion = useCallback(
@@ -43,6 +44,7 @@ export function MapScreen() {
     <View style={styles.container}>
       <WorldMap
         landColorMode={landColorMode}
+        showCountries={showCountries}
         selectedRegion={selection}
         onSelectRegion={handleSelectRegion}
       />
@@ -50,7 +52,9 @@ export function MapScreen() {
       <View style={styles.topContainer}>
         <MapFilterBar
           landColorMode={landColorMode}
+          showCountries={showCountries}
           onSelectLandColorMode={setLandColorMode}
+          onToggleCountries={() => setShowCountries((current) => !current)}
         />
       </View>
 

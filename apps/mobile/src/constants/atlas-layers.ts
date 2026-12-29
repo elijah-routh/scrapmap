@@ -20,6 +20,8 @@ export const ATLAS_LAYER_IDS = {
   regionLabels: 'atlas-region-labels',
   regionOutlineFill: 'atlas-region-outline-fill',
   regionOutline: 'atlas-region-outline',
+  countryBorders: 'atlas-country-borders',
+  countryLabels: 'atlas-country-labels',
 } as const;
 
 export type LandColorMode = 'biomes' | 'ecoregions' | 'land';

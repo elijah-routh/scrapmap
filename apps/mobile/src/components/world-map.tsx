@@ -16,12 +16,14 @@ import {
 
 type WorldMapProps = {
   landColorMode: LandColorMode;
+  showCountries?: boolean;
   selectedRegion?: SelectedRegion | null;
   onSelectRegion?: (region: RegionLabelPress) => void;
 };
 
 export function WorldMap({
   landColorMode,
+  showCountries,
   selectedRegion,
   onSelectRegion,
 }: WorldMapProps) {
@@ -39,6 +41,7 @@ export function WorldMap({
         />
         <DetailedAtlas
           landColorMode={landColorMode}
+          showCountries={showCountries}
           selectedRegion={selectedRegion}
           onSelectRegion={onSelectRegion}
         />
