@@ -19,6 +19,8 @@ export const ATLAS_LAYER_IDS = {
   lakes: 'atlas-lakes',
   rivers: 'atlas-rivers',
   regionLabels: 'atlas-region-labels',
+  lakeLabels: 'atlas-lake-labels',
+  riverLabels: 'atlas-river-labels',
   regionOutlineFill: 'atlas-region-outline-fill',
   regionOutline: 'atlas-region-outline',
   countryLabels: 'atlas-country-labels',
@@ -34,4 +36,13 @@ export const ATLAS_LAYER_IDS = {
 
 /** Country names fade out above this zoom; subunit names start appearing at this zoom. */
 export const COUNTRY_SUBUNIT_LABEL_ZOOM_SPLIT = 4;
+
+/**
+ * Map zoom before lake/river labels may appear (Geography chip).
+ * Smaller NE `min_zoom` values still appear first; larger ones add +0.5 zoom steps.
+ */
+export const WATER_LAKE_LABEL_BASE_ZOOM = 4;
+
+/** Rivers are denser; labels start slightly later than lakes. */
+export const WATER_RIVER_LABEL_BASE_ZOOM = 3;
 

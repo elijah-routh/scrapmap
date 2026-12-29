@@ -14,10 +14,6 @@ export const countryBasemapFeatures: MapFeature = {
   id: 'country-basemap-fill',
   order: 2,
   render: ({ mapView }) => {
-    if (mapView.landFill !== 'countries') {
-      return null;
-    }
-
     return (
       <GeoJSONSource
         id="country-basemap-fill-source"
@@ -27,6 +23,10 @@ export const countryBasemapFeatures: MapFeature = {
         <Layer
           id={ATLAS_LAYER_IDS.countryFill}
           type="fill"
+          layout={{
+            visibility:
+              mapView.landFill === 'countries' ? 'visible' : 'none',
+          }}
           paint={{
             'fill-color': COUNTRY_MAPCOLOR_FILL,
             'fill-opacity': 0.92,

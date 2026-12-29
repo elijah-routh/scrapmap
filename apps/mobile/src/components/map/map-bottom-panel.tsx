@@ -106,6 +106,11 @@ export function MapBottomPanel({
       </BottomSheet>
       {closed ? (
         <ShowPanelButton
+          label={
+            selection
+              ? (content?.name ?? selection.name)
+              : 'Show panel'
+          }
           onPress={() => {
             setClosed(false);
             bottomSheetRef.current?.snapToIndex(0);
@@ -117,14 +122,23 @@ export function MapBottomPanel({
 }
 
 /** Brings the sheet back after it has been dragged closed. */
-function ShowPanelButton({ onPress }: { onPress: () => void }) {
+function ShowPanelButton({
+  label,
+  onPress,
+}: {
+  label: string;
+  onPress: () => void;
+}) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={`Show panel for ${label}`}
       style={({ pressed }) => [styles.button, styles.reopen, pressed && styles.pressed]}
       onPress={onPress}
     >
-      <Text style={styles.buttonText}>Show panel</Text>
+      <Text style={styles.reopenText} numberOfLines={1}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -134,12 +148,20 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 20,
     alignSelf: 'center',
+    maxWidth: '88%',
     paddingHorizontal: 24,
     paddingVertical: 12,
     minHeight: 44,
     justifyContent: 'center',
+    marginTop: 0,
     zIndex: 16,
     elevation: 16,
+  },
+  reopenText: {
+    color: '#FFFFFF',
+    fontWeight: '600',
+    fontSize: 15,
+    textAlign: 'center',
   },
   pressed: {
     backgroundColor: '#395940',

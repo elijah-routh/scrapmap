@@ -2,7 +2,13 @@ import type { ReactNode } from 'react';
 
 import type { MapViewSettings } from '@/components/map/map-layer-settings';
 
-export type AdminLabelLevel = 'country' | 'subunit' | 'region' | 'wonder';
+export type AdminLabelLevel =
+  | 'country'
+  | 'subunit'
+  | 'region'
+  | 'lake'
+  | 'river'
+  | 'wonder';
 
 /** A map label press, identified by the source geometry ID. */
 export type RegionLabelPress = {
