@@ -19,6 +19,7 @@ export function MapBottomPanel({
 }: MapBottomPanelProps) {
   const db = useSQLiteContext();
   const bottomSheetRef = useRef<BottomSheet>(null);
+  const [closed, setClosed] = useState(false);
   const snapPoints = useMemo(() => ['18%', '42%'], []);
   const [loadedContent, setLoadedContent] = useState<{
     selectionId: string;
@@ -60,42 +61,83 @@ export function MapBottomPanel({
   }, [db, selection]);
 
   return (
-    <BottomSheet
-      ref={bottomSheetRef}
-      index={0}
-      snapPoints={snapPoints}
-      enableDynamicSizing={false}
-      enablePanDownToClose={false}
-      containerStyle={styles.sheet}
-      backgroundStyle={styles.background}
-      handleIndicatorStyle={styles.handle}
+    <>
+      <BottomSheet
+        ref={bottomSheetRef}
+        index={0}
+        snapPoints={snapPoints}
+        enableDynamicSizing={false}
+        enablePanDownToClose
+        onAnimate={(_, toIndex) => {
+          if (toIndex >= 0) setClosed(false);
+        }}
+        onChange={(index) => setClosed(index === -1)}
+        containerStyle={styles.sheet}
+        backgroundStyle={styles.background}
+        handleIndicatorStyle={styles.handle}
+      >
+        <BottomSheetView style={styles.content}>
+          {selection ? (
+            <>
+              <Text style={styles.category}>GEOGRAPHICAL REGION</Text>
+              <Text style={styles.title}>{content?.name ?? selection.name}</Text>
+              {content?.description ? (
+                <Text style={styles.description}>{content.description}</Text>
+              ) : null}
+              <Pressable style={styles.button} onPress={onClearSelection}>
+                <Text style={styles.buttonText}>Back to Explore</Text>
+              </Pressable>
+            </>
+          ) : (
+            <>
+              <Text style={styles.title}>Explore the World</Text>
+              <Text style={styles.description}>
+                Tap a region label to see its name.
+              </Text>
+            </>
+          )}
+        </BottomSheetView>
+      </BottomSheet>
+      {closed ? (
+        <ShowPanelButton
+          onPress={() => {
+            setClosed(false);
+            bottomSheetRef.current?.snapToIndex(selection ? 1 : 0);
+          }}
+        />
+      ) : null}
+    </>
+  );
+}
+
+/** Brings the sheet back after it has been dragged closed. */
+function ShowPanelButton({ onPress }: { onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.button, styles.reopen, pressed && styles.pressed]}
+      onPress={onPress}
     >
-      <BottomSheetView style={styles.content}>
-        {selection ? (
-          <>
-            <Text style={styles.category}>GEOGRAPHICAL REGION</Text>
-            <Text style={styles.title}>{content?.name ?? selection.name}</Text>
-            {content?.description ? (
-              <Text style={styles.description}>{content.description}</Text>
-            ) : null}
-            <Pressable style={styles.button} onPress={onClearSelection}>
-              <Text style={styles.buttonText}>Back to Explore</Text>
-            </Pressable>
-          </>
-        ) : (
-          <>
-            <Text style={styles.title}>Explore the World</Text>
-            <Text style={styles.description}>
-              Tap a region label to see its name.
-            </Text>
-          </>
-        )}
-      </BottomSheetView>
-    </BottomSheet>
+      <Text style={styles.buttonText}>Show panel</Text>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  reopen: {
+    position: 'absolute',
+    bottom: 20,
+    alignSelf: 'center',
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    minHeight: 44,
+    justifyContent: 'center',
+    zIndex: 16,
+    elevation: 16,
+  },
+  pressed: {
+    backgroundColor: '#395940',
+  },
   sheet: {
     zIndex: 15,
     elevation: 15,
