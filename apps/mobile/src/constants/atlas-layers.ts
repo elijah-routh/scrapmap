@@ -28,6 +28,7 @@ export const ATLAS_LAYER_IDS = {
   subunitOutlineFill: 'atlas-subunit-outline-fill',
   subunitOutline: 'atlas-subunit-outline',
   subunitLabels: 'atlas-subunit-labels',
+  wonderMarkers: 'atlas-wonder-markers',
   wonderLabels: 'atlas-wonder-labels',
 } as const;
 

@@ -5,30 +5,26 @@ import {
 } from '@maplibre/maplibre-react-native';
 
 import type { FeatureCollection } from 'geojson';
-import type { FilterSpecification } from '@maplibre/maplibre-gl-style-spec';
 import type { NativeSyntheticEvent } from 'react-native';
 
 import type {
   MapFeature,
   RegionLabelPress,
 } from '@/components/map/features/map-feature';
+import {
+  PointMarkerDotLayer,
+  pointMarkerDotZoomFilter,
+  pointMarkerLabelZoomFilter,
+} from '@/components/map/features/point-marker-layers';
 import { ATLAS_LAYER_IDS } from '@/constants/atlas-layers';
 import { MAP_LABEL_FONTS } from '@/constants/map';
 
+const WONDER_MARKER = '#3b7dd8';
 const WONDER_LABEL = '#5c4a7a';
 const WONDER_LABEL_HALO = '#f3efe4';
 
 const wonders =
   require('@/assets/GeoJSON/Wonders/map_wonders_336.json') as FeatureCollection;
-
-/** Show wonders once the map has zoomed in past each feature's minZoom. */
-export function wonderMinZoomFilter(): FilterSpecification {
-  return [
-    '<=',
-    ['coalesce', ['to-number', ['get', 'minZoom']], 0],
-    ['zoom'],
-  ];
-}
 
 function wonderFromPress(
   event: NativeSyntheticEvent<PressEventWithFeatures>,
@@ -62,7 +58,7 @@ export const wonderFeatures: MapFeature = {
       <GeoJSONSource
         id="wonders-source"
         data={wonders}
-        hitbox={{ top: 18, right: 18, bottom: 18, left: 18 }}
+        hitbox={{ top: 20, right: 20, bottom: 20, left: 20 }}
         onPress={(event) => {
           const wonder = wonderFromPress(event);
           if (!wonder) {
@@ -73,10 +69,15 @@ export const wonderFeatures: MapFeature = {
           onSelectRegion?.(wonder);
         }}
       >
+        <PointMarkerDotLayer
+          layerId={ATLAS_LAYER_IDS.wonderMarkers}
+          color={WONDER_MARKER}
+          filter={pointMarkerDotZoomFilter()}
+        />
         <Layer
           id={ATLAS_LAYER_IDS.wonderLabels}
           type="symbol"
-          filter={wonderMinZoomFilter()}
+          filter={pointMarkerLabelZoomFilter()}
           layout={{
             'text-field': ['get', 'name'],
             'text-font': MAP_LABEL_FONTS,
