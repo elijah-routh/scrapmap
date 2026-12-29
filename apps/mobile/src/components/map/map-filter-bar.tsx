@@ -1,21 +1,22 @@
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
-import type { LandColorMode } from '@/constants/atlas-layers';
+import type { MapFilterMode } from '@/constants/atlas-layers';
 
-const LAND_COLOR_MODES: { id: LandColorMode; label: string }[] = [
+const MAP_FILTER_MODES: { id: MapFilterMode; label: string }[] = [
   { id: 'biomes', label: 'Biomes' },
   { id: 'ecoregions', label: 'Ecoregions' },
   { id: 'land', label: 'Land' },
+  { id: 'countries', label: 'Countries' },
 ];
 
 type MapFilterBarProps = {
-  landColorMode: LandColorMode;
-  onSelectLandColorMode: (mode: LandColorMode) => void;
+  mapFilterMode: MapFilterMode;
+  onSelectMapFilterMode: (mode: MapFilterMode) => void;
 };
 
 export function MapFilterBar({
-  landColorMode,
-  onSelectLandColorMode,
+  mapFilterMode,
+  onSelectMapFilterMode,
 }: MapFilterBarProps) {
   return (
     <ScrollView
@@ -23,19 +24,19 @@ export function MapFilterBar({
       showsHorizontalScrollIndicator={false}
       style={styles.container}
     >
-      {LAND_COLOR_MODES.map((mode) => (
+      {MAP_FILTER_MODES.map((mode) => (
         <Pressable
           key={mode.id}
-          onPress={() => onSelectLandColorMode(mode.id)}
+          onPress={() => onSelectMapFilterMode(mode.id)}
           style={[
             styles.filter,
-            landColorMode === mode.id && styles.selected,
+            mapFilterMode === mode.id && styles.selected,
           ]}
         >
           <Text
             style={[
               styles.text,
-              landColorMode === mode.id && styles.selectedText,
+              mapFilterMode === mode.id && styles.selectedText,
             ]}
           >
             {mode.label}

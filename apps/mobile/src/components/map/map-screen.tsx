@@ -9,31 +9,34 @@ import type {
   RegionLabelPress,
   SelectedRegion,
 } from '@/components/map/features/map-feature';
-import type { LandColorMode } from '@/constants/atlas-layers';
+import type { MapFilterMode } from '@/constants/atlas-layers';
 import { getLocationBySource } from '@/content/location-database';
 import { NATURAL_EARTH_SOURCE } from '@/content/location-content';
 
 export function MapScreen() {
   const db = useSQLiteContext();
-  const [landColorMode, setLandColorMode] = useState<LandColorMode>('biomes');
+  const [mapFilterMode, setMapFilterMode] =
+    useState<MapFilterMode>('biomes');
   const [selection, setSelection] = useState<SelectedRegion | null>(null);
 
   const handleSelectRegion = useCallback(
     (press: RegionLabelPress) => {
       getLocationBySource(db, NATURAL_EARTH_SOURCE, press.geometryId)
         .then((location) => {
-          if (!location) {
-            return;
-          }
-
           setSelection({
-            locationId: location.id,
+            locationId: location?.id ?? press.geometryId,
             geometryId: press.geometryId,
-            name: location.name || press.name,
+            name: location?.name || press.name,
+            adminLevel: press.adminLevel,
           });
         })
         .catch(() => {
-          setSelection(null);
+          setSelection({
+            locationId: press.geometryId,
+            geometryId: press.geometryId,
+            name: press.name,
+            adminLevel: press.adminLevel,
+          });
         });
     },
     [db],
@@ -42,15 +45,15 @@ export function MapScreen() {
   return (
     <View style={styles.container}>
       <WorldMap
-        landColorMode={landColorMode}
+        mapFilterMode={mapFilterMode}
         selectedRegion={selection}
         onSelectRegion={handleSelectRegion}
       />
 
       <View style={styles.topContainer}>
         <MapFilterBar
-          landColorMode={landColorMode}
-          onSelectLandColorMode={setLandColorMode}
+          mapFilterMode={mapFilterMode}
+          onSelectMapFilterMode={setMapFilterMode}
         />
       </View>
 

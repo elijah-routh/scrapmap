@@ -5,6 +5,7 @@ import {
   ATLAS_LAYER_IDS,
   ATLAS_SOURCE_ID,
   ATLAS_SOURCE_LAYERS,
+  landColorModeFromFilter,
 } from '@/constants/atlas-layers';
 import {
   BIOME_FILL_COLOR,
@@ -19,7 +20,10 @@ import {
 export const atlasBasemapFeature: MapFeature = {
   id: 'atlas-basemap',
   order: 0,
-  render: ({ landColorMode }) => (
+  render: ({ mapFilterMode }) => {
+    const landColorMode = landColorModeFromFilter(mapFilterMode);
+
+    return (
     <VectorSource
       id={ATLAS_SOURCE_ID}
       url={ATLAS_PMTILES_URL}
@@ -60,5 +64,6 @@ export const atlasBasemapFeature: MapFeature = {
         }}
       />
     </VectorSource>
-  ),
+    );
+  },
 };

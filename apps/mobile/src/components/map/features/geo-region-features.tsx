@@ -12,7 +12,7 @@ import type {
   MapFeature,
   RegionLabelPress,
 } from '@/components/map/features/map-feature';
-import { ATLAS_LAYER_IDS } from '@/constants/atlas-layers';
+import { ATLAS_LAYER_IDS, isCountriesFilter } from '@/constants/atlas-layers';
 import { MAP_LABEL_FONTS } from '@/constants/map';
 
 /**
@@ -60,6 +60,7 @@ function regionFromPress(
   return {
     geometryId: String(geometryId),
     name,
+    adminLevel: 'region',
   };
 }
 
@@ -67,9 +68,13 @@ function regionFromPress(
 export const geoRegionFeatures: MapFeature = {
   id: 'geo-regions',
   order: 20,
-  render: ({ onSelectRegion, selectedRegion }) => (
+  render: ({ mapFilterMode, onSelectRegion, selectedRegion }) => {
+    const showRegionLabels = !isCountriesFilter(mapFilterMode);
+
+    return (
     <>
-      {selectedRegion ? (
+      {showRegionLabels &&
+      selectedRegion?.adminLevel === 'region' ? (
         <GeoJSONSource
           id="geo-region-outlines-source"
           data={regionPolygons}
@@ -78,7 +83,7 @@ export const geoRegionFeatures: MapFeature = {
           <Layer
             id={ATLAS_LAYER_IDS.regionOutlineFill}
             type="fill"
-            filter={selectedRegionFilter(selectedRegion.geometryId)}
+            filter={selectedRegionFilter(selectedRegion!.geometryId)}
             paint={{
               'fill-color': REGION_OUTLINE_FILL,
               'fill-opacity': 0.18,
@@ -87,7 +92,7 @@ export const geoRegionFeatures: MapFeature = {
           <Layer
             id={ATLAS_LAYER_IDS.regionOutline}
             type="line"
-            filter={selectedRegionFilter(selectedRegion.geometryId)}
+            filter={selectedRegionFilter(selectedRegion!.geometryId)}
             layout={{
               'line-cap': 'round',
               'line-join': 'round',
@@ -101,46 +106,49 @@ export const geoRegionFeatures: MapFeature = {
         </GeoJSONSource>
       ) : null}
 
-      <GeoJSONSource
-        id="geo-regions-source"
-        data={regionLabels}
-        hitbox={{ top: 16, right: 16, bottom: 16, left: 16 }}
-        onPress={(event) => {
-          const region = regionFromPress(event);
-          if (!region) {
-            return;
-          }
+      {showRegionLabels ? (
+        <GeoJSONSource
+          id="geo-regions-source"
+          data={regionLabels}
+          hitbox={{ top: 16, right: 16, bottom: 16, left: 16 }}
+          onPress={(event) => {
+            const region = regionFromPress(event);
+            if (!region) {
+              return;
+            }
 
-          event.stopPropagation();
-          onSelectRegion?.(region);
-        }}
-      >
-        <Layer
-          id={ATLAS_LAYER_IDS.regionLabels}
-          type="symbol"
-          filter={geoRegionScaleRankFilter()}
-          layout={{
-            'text-field': ['get', 'name'],
-            'text-font': MAP_LABEL_FONTS,
-            'text-size': [
-              'match',
-              ['to-number', ['get', 'scalerank']],
-              0,
-              14,
-              12,
-            ],
-            'text-transform': 'uppercase',
-            'text-allow-overlap': false,
-            'text-padding': 4,
-            'symbol-sort-key': ['to-number', ['get', 'scalerank']],
+            event.stopPropagation();
+            onSelectRegion?.(region);
           }}
-          paint={{
-            'text-color': REGION_LABEL,
-            'text-halo-color': REGION_LABEL_HALO,
-            'text-halo-width': 1.25,
-          }}
-        />
-      </GeoJSONSource>
+        >
+          <Layer
+            id={ATLAS_LAYER_IDS.regionLabels}
+            type="symbol"
+            filter={geoRegionScaleRankFilter()}
+            layout={{
+              'text-field': ['get', 'name'],
+              'text-font': MAP_LABEL_FONTS,
+              'text-size': [
+                'match',
+                ['to-number', ['get', 'scalerank']],
+                0,
+                14,
+                12,
+              ],
+              'text-transform': 'uppercase',
+              'text-allow-overlap': false,
+              'text-padding': 4,
+              'symbol-sort-key': ['to-number', ['get', 'scalerank']],
+            }}
+            paint={{
+              'text-color': REGION_LABEL,
+              'text-halo-color': REGION_LABEL_HALO,
+              'text-halo-width': 1.25,
+            }}
+          />
+        </GeoJSONSource>
+      ) : null}
     </>
-  ),
+    );
+  },
 };
